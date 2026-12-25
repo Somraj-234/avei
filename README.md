@@ -4,9 +4,9 @@ Make short films with your own AI agent, on your own computer.
 
 Your agent (Claude Code or Codex) writes the film as code. You watch it in the editor, click what you want to change, pin notes to exact moments, and send them back. When it is right, you export an MP4.
 
-[![Watch the guide: every feature in 2 minutes 20 seconds](docs/guide-poster.jpg)](docs/film-editor-guide-v03.mp4)
+https://github.com/user-attachments/assets/cc9f7b2c-f454-4e44-916a-f408d67069ed
 
-**[Watch the guide video](docs/film-editor-guide-v03.mp4)** (2:20, with sound). It shows every feature in the real editor.
+The guide shows every feature in the real editor (2:20, with sound).
 
 - **Change it yourself:** text, colour, size, font, text animation, background, music, voice, sound effects, scene order and transitions.
 - **Ask for the rest:** click something, write what you want, send it. The agent sees the moment, the item and a picture of it.
