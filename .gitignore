@@ -1,0 +1,10 @@
+node_modules
+/dist
+.test-*
+# your own films stay out of the public code
+/films
+# stills from other people's films, made on your own computer
+skills/video-taste/references/lookbook
+__pycache__
+# results of tools/benchmark.mjs
+benchmark.json

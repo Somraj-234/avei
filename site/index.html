@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Film editor</title><meta name="description" content="Make short films with your own agent. Everything stays on your computer.">
+<!-- This page is only a door. The editor runs on the visitor's own computer and is shown inside this page; this website cannot read it and stores nothing.
+     Before you publish it: 1. fill in REPO below, 2. put this site's address in "homepage" in package.json, so the editor allows this page to show it. -->
+<style>
+:root{--page:#fdfdfc;--text:#21201c;--muted:#63635e;--line:#e9e9e7;--fill:#f4f4f2;--accent:#1f5eff;--bad:#c4320a}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#111110;--text:#eeeeec;--muted:#b5b3ad;--line:#2a2a28;--fill:#222221;--bad:#ff8b66}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--text);font:400 16px/1.65 system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:664px;margin:0 auto;padding:96px 24px}h1{margin:0;font-size:28px;line-height:36px;font-weight:500;letter-spacing:-.02em;text-wrap:balance}h2{margin:64px 0 8px;font-size:16px;line-height:24px;font-weight:500}p{margin:8px 0 0;color:var(--muted);text-wrap:pretty}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}button,.button{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:0;border-radius:8px;background:var(--fill);color:var(--text);font:500 15px/20px system-ui,sans-serif;text-decoration:none;cursor:pointer}.main{background:var(--accent);color:#fff}
+pre{margin:12px 0 0;padding:16px;border-radius:8px;background:var(--fill);font:13px/20px ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.bad{color:var(--bad)}[hidden]{display:none!important}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--page)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Make short films with your own agent</h1>
+  <p>Your agent builds the film. You watch it, click what you want to change, and send notes back. The films, the agent and every file stay on your computer; this website stores nothing.</p>
+  <div class="row"><button class="main" id="connect">Open the editor on this computer</button></div>
+  <p id="status" role="status"></p>
+  <section id="get"><h2>Get it</h2><p>Install the app, or let your agent add it as a skill. The first start shows what else is needed and can install it for you.</p>
+    <div class="row" id="downloads"></div><p>For your agent:</p><pre id="skill"></pre></section>
+  <h2>How this page works</h2><p>It looks for the editor on your own computer and shows it here. Your browser asks for permission the first time. If your browser does not allow it, the editor opens in its own tab instead.</p>
+</main>
+<script type="module">
+const REPO = '';   // for example 'name/film-editor'. Empty: nothing to download is shown
+const EDITOR = `http://localhost:${Number(new URLSearchParams(location.search).get('port')) || 4600}`, $ = (id) => document.getElementById(id);
+$('get').hidden = !REPO;
+if (REPO) { for (const [name, end] of [['Windows', 'windows'], ['Mac', 'mac'], ['Linux', 'linux']]) { const a = document.createElement('a'); a.className = 'button'; a.textContent = `Download for ${name}`; a.href = `https://github.com/${REPO}/releases/latest`; $('downloads').append(a); } $('skill').textContent = `Install the film-editor skill from https://github.com/${REPO} into your skills folder, then open the film editor.`; }
+const show = () => { const f = document.createElement('iframe'); f.src = EDITOR; f.title = 'Film editor'; f.allow = 'fullscreen; autoplay; clipboard-write; local-network-access; loopback-network'; document.body.append(f); f.focus(); };
+// "no-cors": this page only learns that something answered, never what it said
+const answers = () => fetch(`${EDITOR}/api/hello`, { mode: 'no-cors', cache: 'no-store', targetAddressSpace: 'loopback', signal: AbortSignal.timeout(60000) }).then(() => true, () => false);
+$('connect').onclick = async () => {
+  $('status').className = ''; $('status').textContent = 'Looking for the editor. Allow it if your browser asks…';
+  if (await answers()) { $('status').textContent = ''; return show(); }
+  $('status').replaceChildren('It did not answer. Start Film editor on this computer and try again, or ', Object.assign(document.createElement('a'), { href: EDITOR, textContent: 'open it in this tab', style: 'color:inherit' }), '.');
+};
+</script>
+</body></html>

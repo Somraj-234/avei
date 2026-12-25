@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Film editor</title>
+  <link rel="icon" type="image/png" href="/icon.png">
+  <script>/* before the first paint, so the page never flashes in the wrong theme */
+    document.documentElement.dataset.theme = localStorage.getItem('theme') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  </script>
+  <link rel="preload" as="font" type="font/woff" href="/fonts-ui/OpenRunde-Regular.woff" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/fonts-ui/OpenRunde-Medium.woff2" crossorigin>
+  <link rel="stylesheet" href="/dialkit.css">
+  <link rel="stylesheet" href="/editor.css">
+</head>
+<body>
+  <div id="app"><p class="loading">Opening the film…</p></div>
+  <script type="module" src="/editor.js"></script>
+</body>
+</html>

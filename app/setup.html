@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Set up Film editor</title><link rel="icon" type="image/png" href="/icon.png">
+<script>document.documentElement.dataset.theme = localStorage.getItem('theme') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');</script>
+<style>
+:root{--page:#f4f4f2;--card:#fff;--text:#21201c;--muted:#63635e;--line:#e9e9e7;--fill:#f4f4f2;--accent:#1f5eff;--good:#18794e;--bad:#c4320a}
+[data-theme=dark]{color-scheme:dark;--page:#111110;--card:#191918;--text:#eeeeec;--muted:#b5b3ad;--line:#2a2a28;--fill:#222221;--good:#3dd68c;--bad:#ff8b66}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:var(--page);color:var(--text);font:400 14px/20px system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{width:100%;max-width:520px;padding:24px;border-radius:12px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 12px 32px rgb(0 0 0/.08)}
+h1{margin:0;font-size:20px;line-height:28px;font-weight:500}p{margin:8px 0 0;color:var(--muted)}ul{list-style:none;margin:16px 0 0;padding:0}
+li{display:grid;grid-template-columns:20px 1fr;gap:0 12px;padding:12px 0;box-shadow:inset 0 1px var(--line)}li:first-child{box-shadow:none}li strong{font-weight:500}li p{margin:0}
+.mark{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--muted);font-size:12px}.ok .mark{color:var(--good)}
+.how{grid-column:2;margin-top:8px}code{display:block;padding:8px 12px;border-radius:8px;background:var(--fill);font:12px/18px ui-monospace,Consolas,monospace;overflow-wrap:anywhere;user-select:all}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}button{min-height:36px;padding:0 16px;border:0;border-radius:8px;background:var(--fill);color:var(--text);font:500 14px/20px system-ui,sans-serif;cursor:pointer}button.main{background:var(--accent);color:#fff}button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}a{color:inherit}.bad{color:var(--bad)}[hidden]{display:none!important}
+</style>
+</head>
+<body><main>
+  <h1 id="title">It needs a few things to run</h1><p id="lead"></p>
+  <ul id="list"></ul>
+  <p id="status" role="status"></p><p id="error" class="bad" role="alert"></p>
+  <div class="row"><button class="main" id="go">Open the editor</button><button class="main" id="agent"></button><button class="main" id="copy">Copy a message for my agent</button><button id="self">Install it myself</button><button id="parts">Install the editor parts</button><button id="check">Check again</button></div>
+</main>
+<script type="module">
+const $ = (id) => document.getElementById(id), alone = new URLSearchParams(location.search).has('in'); let manual = false, now;
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const draw = (s) => {
+  now = s; const busy = Boolean(s.job?.busy), missing = s.needs.filter((n) => n.required && !n.ok);
+  $('title').textContent = s.ready ? 'Everything is ready' : 'It needs a few things to run';
+  $('lead').textContent = s.ready ? 'You can open the editor now.' : 'Film editor uses these programs on your computer. Your agent can install what is missing, or you can do it yourself.';
+  $('list').replaceChildren(...s.needs.map((n) => { const li = el('li', '', n.ok ? 'ok' : ''), mark = el('span', n.ok ? '✓' : '–', 'mark'), what = el('div'); mark.setAttribute('role', 'img'); mark.setAttribute('aria-label', n.ok ? 'Ready' : 'Missing'); what.append(el('strong', n.name + (n.required ? '' : ' (optional)')), el('p', n.why)); li.append(mark, what);
+    if (!n.ok && manual && (n.command || n.url)) { const how = el('div', '', 'how'); if (n.command) how.append(el('code', n.command)); if (n.url) { const p = el('p'), a = el('a', n.command ? 'Or get it from its website' : 'Get it from its website'); a.href = n.url; a.target = '_blank'; a.rel = 'noreferrer'; p.append(a); how.append(p); } li.append(how); } return li; }));
+  $('go').hidden = !s.ready; $('agent').hidden = s.ready || !s.canAsk; $('agent').textContent = `Let ${s.agent} install it`; $('copy').hidden = s.ready || s.canAsk; $('self').hidden = s.ready || manual; $('parts').hidden = !manual || !missing.some((n) => n.id === 'packages'); $('check').hidden = s.ready || !manual;
+  for (const b of document.querySelectorAll('button')) b.disabled = busy;
+  $('status').textContent = busy ? `${s.job.step} This can take a few minutes.` : !s.ready && s.job?.text ? s.job.text : ''; $('error').textContent = !busy && s.job?.error ? `It stopped: ${s.job.error}` : '';
+};
+const call = async (path, method = 'POST') => { const r = await fetch(path, { method }); if (!r.ok) throw new Error('That did not work. Try again.'); return r.json(); };
+const act = async (path) => { try { draw(await call(path)); } catch (e) { $('error').textContent = e.message; } };
+$('agent').onclick = () => act('/api/needs/agent'); $('parts').onclick = () => act('/api/needs/parts'); $('check').onclick = () => act('/api/needs/check'); $('self').onclick = () => { manual = true; draw(now); };
+$('copy').onclick = async () => { await navigator.clipboard.writeText(now.message); $('status').textContent = 'Copied. Paste it to your agent, then come back here.'; manual = true; $('check').hidden = false; };
+$('go').onclick = async () => { if (alone) return location.assign('/'); $('go').disabled = true; $('status').textContent = 'Opening…'; await call('/api/needs/go').catch(() => undefined); const t = setInterval(async () => { const r = await fetch('/editor.css').catch(() => null); if (r?.ok && !r.redirected) { clearInterval(t); location.assign('/'); } }, 500); };
+setInterval(() => { if (now?.job?.busy) call('/api/needs', 'GET').then(draw, () => undefined); }, 1000);
+draw(await call('/api/needs', 'GET'));
+</script></body></html>

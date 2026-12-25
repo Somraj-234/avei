@@ -1,0 +1,17 @@
+{
+ "title": "TODO film name", "idea": "TODO the film in one plain sentence.", "rule": "the blue dot carries every join; nothing cuts", "length": 26,
+ "shots": [
+  {"id": "1", "at": 0, "sec": 2, "name": "Spark", "energy": 1, "see": "A dot lands on an empty page and blinks.", "cam": "Macro, slow pull back", "sound": "One soft tap, no music", "out": "Dot becomes the caret",
+   "svg": "<path class='dash' d='M160 14V80'/><use href='#dot' x='148' y='82' width='24' height='24'/><path class='ink' d='M60 120H260'/>"},
+  {"id": "2", "at": 2, "sec": 4, "name": "Promise", "energy": 2, "see": "The caret types the one-line promise.", "cam": "Locked, small push in", "sound": "Quiet keys, music enters", "out": "Full stop turns into send button",
+   "svg": "<text class='t' x='160' y='98' text-anchor='middle' style='font-size:26px'>One short claim</text><rect class='acc' x='262' y='76' width='4' height='28'/>"},
+  {"id": "3", "at": 6, "sec": 4, "name": "Ask", "energy": 3, "see": "A real prompt is typed and sent.", "cam": "Push to 1.8x on input", "sound": "Keys, one click on send", "out": "Composer grows into a window",
+   "svg": "<use href='#composer' x='40' y='60' width='240' height='60'/><use href='#dot' x='252' y='40' width='22' height='22'/><rect class='dash' x='20' y='30' width='280' height='110'/>"},
+  {"id": "4", "at": 10, "sec": 7, "name": "Proof", "energy": 4, "see": "The product builds the result, piece by piece.", "cam": "Pull back, then drift", "sound": "Soft tick per block", "out": "Dot leaves with the result",
+   "svg": "<use href='#win' x='50' y='24' width='220' height='132'/><use href='#lines' x='66' y='56' width='90' height='40'/><rect class='fill' x='176' y='54' width='78' height='82'/><rect class='acc' x='66' y='114' width='46' height='14'/>"},
+  {"id": "5", "at": 17, "sec": 4, "name": "Surprise", "energy": 5, "see": "One change, and the whole result transforms.", "cam": "Fast snap, then still", "sound": "Short stop, then the hit", "out": "Window folds into the dot",
+   "svg": "<use href='#win' x='22' y='44' width='120' height='92'/><path class='dash' d='M148 90H176'/><use href='#win' x='180' y='44' width='120' height='92'/><rect class='solid' x='190' y='66' width='100' height='58'/>"},
+  {"id": "6", "at": 21, "sec": 5, "name": "Logo", "energy": 2, "see": "Dot lands inside the logo. Tagline and link.", "cam": "Still", "sound": "Low landing, music resolves", "out": "End",
+   "svg": "<use href='#logo' x='80' y='56' width='160' height='40'/><use href='#lines' x='110' y='114' width='100' height='18'/>"}
+ ]
+}

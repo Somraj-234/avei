@@ -1,0 +1,10 @@
+[
+  { "id": "empty", "title": "Empty film", "seconds": 10, "text": "Nothing in it yet. Tell your agent what to make, or bring your own idea.", "copy": ["shared", "calm", "empty"] },
+  { "id": "product", "title": "Product film", "seconds": 28, "text": "Calm, one take. A dot writes your promise, becomes the input, then the product.", "copy": ["shared", "calm", "product"] },
+  { "id": "hype", "title": "Hype film", "seconds": 17, "text": "Fast and loud. Big words on the beat, one press fills the screen.", "copy": ["shared", "house", "hype"] },
+  { "id": "explainer", "title": "Explainer", "seconds": 29, "text": "Three steps. One line draws the whole story, the camera follows it.", "copy": ["shared", "calm", "explainer"] },
+  { "id": "teaser", "title": "Teaser", "seconds": 11, "text": "Short. The dot stays still while the world around it changes.", "copy": ["shared", "calm", "teaser"] },
+  { "id": "ask", "title": "Ask film (Google style)", "seconds": 27, "text": "Airy and light. One sentence is rewritten, and unfolds into the screen that proves it.", "copy": ["shared", "calm", "ask"], "picture": 9.8 },
+  { "id": "answer", "title": "Answer film (OpenAI style)", "seconds": 26, "text": "White and quiet. Typed headlines, then a small screen that does what they say.", "copy": ["shared", "calm", "answer"], "picture": 12.8 },
+  { "id": "identity", "title": "Identity film (brand design)", "seconds": 26, "text": "A dot becomes a shape, a pattern, a letter, a palette and a wall of posters.", "copy": ["shared", "calm", "identity"], "picture": 19 }
+]

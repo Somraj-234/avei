@@ -1,0 +1,25 @@
+{
+  "name": "film",
+  "version": "1.0.0",
+  "description": "video-editor starter",
+  "scripts": {
+    "studio": "remotion studio",
+    "still": "remotion still src/index.ts Film",
+    "render": "remotion render src/index.ts Film"
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@remotion/cli": "^4.0.550",
+    "@remotion/google-fonts": "^4.0.550",
+    "@remotion/motion-blur": "^4.0.550",
+    "@remotion/three": "^4.0.550",
+    "playwright": "^1.66.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.550",
+    "three": "^0.170.0"
+  }
+}
