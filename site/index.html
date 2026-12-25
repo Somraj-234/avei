@@ -26,7 +26,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--p
   <h2>How this page works</h2><p>It looks for the editor on your own computer and shows it here. Your browser asks for permission the first time. If your browser does not allow it, the editor opens in its own tab instead.</p>
 </main>
 <script type="module">
-const REPO = '';   // for example 'name/film-editor'. Empty: nothing to download is shown
+const REPO = 'Somraj-234/avei';   // for example 'name/film-editor'. Empty: nothing to download is shown
 const EDITOR = `http://localhost:${Number(new URLSearchParams(location.search).get('port')) || 4600}`, $ = (id) => document.getElementById(id);
 $('get').hidden = !REPO;
 if (REPO) { for (const [name, end] of [['Windows', 'windows'], ['Mac', 'mac'], ['Linux', 'linux']]) { const a = document.createElement('a'); a.className = 'button'; a.textContent = `Download for ${name}`; a.href = `https://github.com/${REPO}/releases/latest`; $('downloads').append(a); } $('skill').textContent = `Install the film-editor skill from https://github.com/${REPO} into your skills folder, then open the film editor.`; }

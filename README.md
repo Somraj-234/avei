@@ -20,7 +20,7 @@ Your agent (Claude Code or Codex) writes the film as code. You watch it in the e
 You need [Node.js](https://nodejs.org) 22 or newer.
 
 ```sh
-git clone https://github.com/OWNER/REPO.git film-editor
+git clone https://github.com/Somraj-234/avei.git film-editor
 cd film-editor
 node film-editor.mjs open
 ```
@@ -80,10 +80,10 @@ Start a new session, then type `/video-editor` and say what you want. The skills
 
 ```sh
 # Claude Code
-git clone https://github.com/OWNER/REPO.git ~/.claude/skills/film-editor
+git clone https://github.com/Somraj-234/avei.git ~/.claude/skills/film-editor
 
 # Codex
-git clone https://github.com/OWNER/REPO.git ~/.codex/skills/film-editor
+git clone https://github.com/Somraj-234/avei.git ~/.codex/skills/film-editor
 ```
 
 Start a new session and ask for a film. [`SKILL.md`](SKILL.md) tells the agent how to make it, look at it and read your notes.
@@ -156,7 +156,7 @@ Open a new terminal afterwards, so it finds the new programs.
 ### 3. Get the editor
 
 ```sh
-git clone https://github.com/OWNER/REPO.git film-editor
+git clone https://github.com/Somraj-234/avei.git film-editor
 cd film-editor
 npm install --omit=dev
 ```
