@@ -22,7 +22,7 @@ export const FilmMenu: React.FC<{ ready: () => Promise<unknown> }> = ({ ready })
     <dialog ref={sure} className="sure" aria-labelledby="sure" onClose={() => setProblem('')}>
       <h2 id="sure">Delete “{plain(doomed)}”?</h2><p>The film goes to the Recycle Bin with its notes, pictures and exports. You can restore it from there.</p>
       {problem && <p className="error" role="alert">{problem}</p>}
-      <div className="actions"><button type="button" className="primary is-bad" disabled={busy} onClick={() => void remove()}>{busy ? 'Deleting…' : 'Delete film'}</button><button type="button" className="quiet" autoFocus onClick={() => sure.current?.close()}>Cancel</button></div>
+      <div className="actions"><button type="button" className="primary is-bad" disabled={busy} aria-busy={busy} onClick={() => void remove()}>Delete film</button><button type="button" className="quiet" autoFocus onClick={() => sure.current?.close()}>Cancel</button></div>
     </dialog>
     <dialog ref={dialog} className="new-film" aria-labelledby="new-film">
       <form onSubmit={(e) => { e.preventDefault(); if (title.trim()) void go(async () => { await api.newFilm(title, preset); sessionStorage.setItem('panel', preset === 'empty' ? 'chat' : 'edit'); }); }}>
@@ -30,7 +30,7 @@ export const FilmMenu: React.FC<{ ready: () => Promise<unknown> }> = ({ ready })
         <label htmlFor="film-title">Name</label><input id="film-title" type="text" maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Spring launch" autoFocus />
         <fieldset><legend>Start from</legend>{list?.presets.map((p) => <div key={p.id} className="preset">{p.link ? <button type="button" className="from-link" onClick={() => { dialog.current?.close(); guide.current?.showModal(); }}><Icon d="M8.5 11.5l3-3M9 6.5L10.5 5a3.2 3.2 0 0 1 4.5 4.5L13.5 11M11 13.5L9.5 15A3.2 3.2 0 0 1 5 10.5L6.5 9" /><img src={`/presets/${p.id}.jpg`} alt="" /><span><strong>{p.title}</strong> <span className="length">from a link</span><br />{p.text}</span></button> : <label><input type="radio" name="preset" value={p.id} checked={preset === p.id} onChange={() => setPreset(p.id)} />{p.look ? <img src={`/presets/${p.id}.jpg`} alt="" /> : <span className="blank"><Icon d="M10 4.500v11M4.500 10h11" /></span>}<span><strong>{p.title}</strong> <span className="length">{p.seconds} s</span><br />{p.text}</span></label>}{p.look && <button type="button" className="look" aria-label={`Preview ${p.title}`} onClick={() => { setShown(p.id); preview.current?.showModal(); }}><span>Preview</span></button>}</div>)}</fieldset>
         {problem && <p className="error" role="alert">{problem}</p>}
-        <div className="actions"><button type="submit" className="primary" disabled={busy || !title.trim() || !preset}>{busy ? 'Making it…' : 'Make the film'}</button><button type="button" className="quiet" onClick={() => dialog.current?.close()}>Cancel</button></div>
+        <div className="actions"><button type="submit" className="primary" disabled={busy || !title.trim() || !preset} aria-busy={busy}>Make the film</button><button type="button" className="quiet" onClick={() => dialog.current?.close()}>Cancel</button></div>
       </form>
     </dialog>
     <GuideDialog dialog={guide} busy={busy} open={(film) => void go(() => api.openFilm(film))} />

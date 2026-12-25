@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Bar } from './Bar';
 import { api, plainUrl, type ExportJob } from './notes';
 
 const busy = (j: ExportJob | null) => j !== null && !['done', 'failed', 'stopped'].includes(j.state);
@@ -17,7 +18,7 @@ export const ExportMenu: React.FC<{ ready: () => Promise<unknown>; frame: () => 
     <div id="export" className="menu export" popover="auto">
       <h2>Export the film</h2>
       {working ? <>
-        <progress max={100} value={job!.state === 'preparing' ? undefined : pct} aria-label="Export" />
+        <Bar label="Export" pct={job!.state === 'preparing' ? undefined : pct} />
         <p className="empty" role="status">{{ preparing: 'Getting the film ready…', drawing: `Drawing the film, ${pct}%${left ? `. About ${time(left)} left` : ''}`, sound: 'Finishing the sound…' }[job!.state as 'drawing']}</p>
         <div className="actions"><button type="button" className="second" onClick={() => void api.stopExport().then(look)}>Stop</button></div>
       </> : <>
@@ -27,7 +28,7 @@ export const ExportMenu: React.FC<{ ready: () => Promise<unknown>; frame: () => 
         {job?.state === 'failed' && <p className="error" role="alert">The export stopped: {job.error}</p>}
         {job?.state === 'stopped' && <p className="empty">You stopped the export. No file was made.</p>}
         <div className="actions"><button type="button" className="primary" onClick={() => void go()}>{quality === 'full' ? 'Make the video' : 'Make a quick look'}</button></div>
-        <button type="button" className="link picture" disabled={picture === '…'} onClick={() => void save()}>{picture === '…' ? 'Saving…' : 'Save this frame as a picture'}</button>
+        <button type="button" className="link picture" disabled={picture === '…'} aria-busy={picture === '…'} onClick={() => void save()}>Save this frame as a picture</button>
         {picture && picture !== '…' && <p className="empty" role="status">Saved {picture}. <button type="button" className="link" onClick={() => show(picture)}>Show it</button></p>}
       </>}
       {problem && <p className="error" role="alert">{problem}</p>}

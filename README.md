@@ -289,8 +289,14 @@ A film is code that runs on your computer. Open only films from people you trust
 
 ```sh
 npm install
+npm run dev       # http://localhost:4600, starts again when server code changes; refresh the page for the rest
 npm test          # about 3 minutes; needs Chrome and ffmpeg
+npm run build     # the installer for this system, in dist/. Windows needs NSIS: winget install NSIS.NSIS
 ```
+
+To release for Windows, macOS and Linux at once, set the version in `package.json`, commit, and push a tag: `git tag v0.1.0`, `git push origin v0.1.0`. GitHub builds all of them into a draft release, which you publish.
+
+Built with React, [Remotion](https://remotion.dev), esbuild and plain Node (`node:http`, no server framework, no Electron). Chrome and ffmpeg make the video.
 
 | Folder | What is in it |
 |---|---|

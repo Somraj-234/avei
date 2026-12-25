@@ -32,6 +32,7 @@ exec "$here/node/bin/node" "$to/film-editor.mjs" open --stay
 let out;
 if (win) {
   const nsis = process.env.MAKENSIS ?? ['ProgramFiles(x86)', 'ProgramFiles'].map((k) => path.join(process.env[k] ?? '', 'NSIS/makensis.exe')).find((f) => fs.existsSync(f)) ?? 'makensis';
+  try { run(nsis, ['/VERSION']); } catch { console.error('The Windows installer needs NSIS. Install it with: winget install NSIS.NSIS'); process.exit(1); }
   out = path.join(DIST, `Film-editor-${version}-setup.exe`);
   run(nsis, ['/V2', `/DOUT=${path.join(STAGE, 'Film editor.exe')}`, path.join(import.meta.dirname, 'launcher.nsi')]);
   run(nsis, ['/V2', `/DOUT=${out}`, `/DSTAGE=${STAGE}`, `/DVERSION=${version}`, path.join(import.meta.dirname, 'installer.nsi')]);

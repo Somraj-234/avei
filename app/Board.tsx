@@ -26,7 +26,7 @@ export const Board: React.FC = () => {
     const wheel = (e: WheelEvent) => { if ((e.target as Element).closest('textarea:focus')) return; e.preventDefault(); setView((v) => { if (!e.ctrlKey) return { ...v, x: v.x - e.deltaX, y: v.y - e.deltaY }; const r = el.getBoundingClientRect(), z = Math.max(0.3, Math.min(2, v.z * Math.exp(-e.deltaY / 400))), px = e.clientX - r.left, py = e.clientY - r.top; return { z, x: px - ((px - v.x) * z) / v.z, y: py - ((py - v.y) * z) / v.z }; }); };
     el.addEventListener('wheel', wheel, { passive: false }); return () => el.removeEventListener('wheel', wheel);
   }, [board !== null]);
-  if (!board) return <div className="board"><p className="empty">{state || 'Loading…'}</p></div>;
+  if (!board) return <div className="board">{state ? <p className="empty">{state}</p> : <p className="empty spins wait" role="status">Loading…</p>}</div>;
   const point = (e: { clientX: number; clientY: number }) => { const r = area.current!.getBoundingClientRect(); return { x: (e.clientX - r.left - view.x) / view.z, y: (e.clientY - r.top - view.y) / view.z }; };
   const middle = () => ({ x: Math.round((60 - view.x) / view.z), y: Math.round((90 - view.y) / view.z) });
   const add = (c: Omit<Card, 'id' | 'x' | 'y'>, near = middle()) => { keep('Card added.'); const card = { ...c, id: id(), ...place(now.current!.cards, near) }; change({ ...now.current!, cards: [...now.current!.cards, card] }); setChosen(card.id); fresh.current = card.id; };

@@ -24,7 +24,7 @@ try {
   // 1. from the button to the open film, by the modal
   await button('New film').click(); await page.getByRole('button', { name: /^Video guide/ }).click(); assert.ok(await button('Make the guide').isDisabled());
   await page.getByLabel('Link', { exact: true }).fill('nothing'); await button('Make the guide').click(); await page.getByText('That is not a web address.').waitFor(); if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/guide.png` });
-  await page.getByLabel('Link', { exact: true }).fill(site.url); await button('Make the guide').click(); await page.locator('.guide progress').waitFor(); if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/guide-working.png` });
+  await page.getByLabel('Link', { exact: true }).fill(site.url); await button('Make the guide').click(); await page.locator('.guide .bar').waitFor(); if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/guide-working.png` });
   assert.equal((await call('/api/guide', 'POST', { link: site.url })).status, 409); assert.equal((await call('/api/films')).data.open, 'sample');   // a guide being made leaves the open film alone
   await page.waitForFunction(() => document.querySelector('h1')?.innerText.includes('How Tidy works'), null, { timeout: 60000 }); await page.waitForTimeout(800); if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/guide-film.png` });
   // 2. every step is a scene; saving was held back, so that step is not in the film and the site got nothing

@@ -76,7 +76,7 @@ export const Library: React.FC<{ onBoard: (i: LibraryItem) => Promise<void> }> =
     <nav aria-label="Library"><ul>{TABS.map(([id, label]) => <li key={id}><button type="button" aria-current={tab === id || undefined} onClick={() => setTab(id)}>{label}</button></li>)}</ul></nav>
     {alone ? problem ? <p className="error" role="alert">{problem}</p> : items?.length === 0 && <p className="empty">No video editor skill on this computer. If your agent has one in <code>~/.claude/skills/video-editor</code>, it is shown here.</p> : <section ref={shelf} aria-label={name} className={`shelf${open ? ' has-open' : ''}`}><div className="shelf-head"><h1>{name}</h1><label className="sr" htmlFor="find">Search</label><input id="find" type="search" value={find} placeholder={`Search ${name.toLowerCase()}`} onChange={(e) => setFind(e.target.value)} /></div>
       {problem && <p className="error" role="alert">{problem}</p>}
-      {items === null && !problem && <p className="empty">Loading…</p>}
+      {items === null && !problem && <p className="empty spins wait" role="status">Loading…</p>}
       {items && groups.length === 0 && <p className="empty">{find ? `Nothing matches “${find}”.` : 'Nothing here yet.'}</p>}
       {groups.map(([group, list]) => <section key={group} className="group"><h2>{group} <span className="count">{list.length}</span></h2><ul className={look(list)}>{list.map(row)}</ul></section>)}
     </section>}

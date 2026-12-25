@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Bar } from './Bar';
 import { api, type GuideState } from './notes';
 
 /** asks for a link and makes a video guide of that site. The work goes on when this is closed */
@@ -13,7 +14,7 @@ export const GuideDialog: React.FC<{ dialog: React.RefObject<HTMLDialogElement |
   return <dialog ref={dialog} className="guide" aria-labelledby="guide">
     <h2 id="guide">Video guide from a link</h2>
     {working ? <>
-      <p className="about">{job.link}</p><progress aria-label="Making the guide" /><p className="empty" role="status">{job.step}…</p>
+      <p className="about">{job.link}</p><Bar label="Making the guide" /><p className="empty" role="status">{job.step}…</p>
       <p className="empty">This takes a minute or two. You can close this and keep working; the film will be in your list.</p>
       <div className="actions"><button type="button" className="second" onClick={() => void run(api.stopGuide)}>Stop</button><button type="button" className="quiet" onClick={() => dialog.current?.close()}>Close</button></div>
     </> : <form onSubmit={(e) => { e.preventDefault(); if (link.trim()) void make(); }}>
@@ -26,7 +27,7 @@ export const GuideDialog: React.FC<{ dialog: React.RefObject<HTMLDialogElement |
       {job?.state === 'stopped' && !problem && <p className="empty" role="status">You stopped the guide. No film was made.</p>}
       {job?.state === 'done' && job.film && !mine && <p className="empty" role="status">The last guide is ready. <button type="button" className="link" disabled={busy} onClick={() => open(job.film!)}>Open it</button></p>}
       {problem && <p className="error" role="alert">{problem}</p>}
-      <div className="actions"><button type="submit" className="primary" disabled={!link.trim() || busy || mine}>{busy || mine ? 'Opening it…' : 'Make the guide'}</button><button type="button" className="quiet" onClick={() => dialog.current?.close()}>Cancel</button></div>
+      <div className="actions"><button type="submit" className="primary" disabled={!link.trim() || busy || mine} aria-busy={busy || mine}>Make the guide</button><button type="button" className="quiet" onClick={() => dialog.current?.close()}>Cancel</button></div>
     </form>}
   </dialog>;
 };

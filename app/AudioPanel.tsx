@@ -113,7 +113,7 @@ export const AudioPanel: React.FC<{ sound: Sound; onSound: (s: Sound) => void; o
     </Dial>
     {problem && <p className="error" role="alert">{problem}</p>}
     {sound.kind === 'cue' && cue !== NO_CUE && <details className="more"><summary>Make a new sound</summary><SoundMaker key="effect" kind="effect" words={WORDS[cue.name] ?? title(cue.name)} onUse={(file) => { void list(); set('cues', { file }, key); }} />
-      <button type="button" className="link" disabled={auto !== ''} onClick={() => void remake()}>{auto || 'Make new sounds for every effect, automatically'}</button></details>}
+      <button type="button" className={auto ? 'link spins' : 'link'} disabled={auto !== ''} onClick={() => void remake()}>{auto || 'Make new sounds for every effect, automatically'}</button></details>}
     {sound.kind === 'line' && line !== NO_LINE && <details className="more"><summary>Make a new voice-over</summary><SoundMaker key="voice" kind="voice" words={line.text} onUse={(file) => { void list(); useLine(file); }} /></details>}
     {l.seconds !== undefined && sound.kind === 'line' && line.from + l.seconds * film.fps > (film.voice[film.voice.indexOf(line) + 1]?.from ?? film.length) && <p className="error" role="status">This recording runs into the next line.</p>}
     {sound.kind === 'line' && <p className="empty">“{line.text}”</p>}
