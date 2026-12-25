@@ -108,9 +108,11 @@ body { margin: 0; background: var(--page); }
   fieldset { margin: 24px 0 0; padding: 0; border: 0; min-width: 0; }
   legend { padding: 0; margin-bottom: 8px; }
   .preset { position: relative; }
-  .preset label { display: grid; grid-template-columns: 16px 128px 1fr; align-items: center; gap: 12px; padding: 12px; border-radius: 8px; color: var(--muted); cursor: pointer; }
+  .preset :is(label, .from-link) { display: grid; grid-template-columns: 16px 128px 1fr; align-items: center; gap: 12px; padding: 12px; border-radius: 8px; color: var(--muted); cursor: pointer; }
   .preset label:has(:checked) { background: var(--accent-soft); }
-  .preset label:hover:not(:has(:checked)) { background: var(--hover); }
+  .from-link { width: 100%; font: inherit; text-align: left; }
+  .from-link .icon { width: 16px; height: 16px; }
+  .preset :is(.from-link, label:not(:has(:checked))):hover { background: var(--hover); }
   .preset input { margin: 0; accent-color: var(--accent); }
   .preset img { display: block; width: 128px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; box-shadow: 0 0 0 1px var(--line); }
   .blank { display: grid; place-items: center; width: 128px; aspect-ratio: 16 / 9; border-radius: 6px; background: #f4f4f2; color: #63635e; box-shadow: 0 0 0 1px var(--line); }
@@ -121,6 +123,17 @@ body { margin: 0; background: var(--page); }
   .preview { width: min(960px, calc(100vw - 48px), calc((100dvh - 144px) * 16 / 9)); padding: 16px; }
   .preview video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; background: #000; }
   .preview .actions strong { margin-left: auto; font-weight: 500; color: var(--muted); }
+  .guide { width: 480px; }
+  .guide .about { margin-top: 4px; color: var(--muted); overflow-wrap: anywhere; }
+  .guide form > label { margin-top: 16px; }
+  .guide textarea { width: 100%; }
+  .guide form > .tick { display: grid; grid-template-columns: 16px 1fr; align-items: start; gap: 8px; color: var(--text); cursor: pointer; }
+  .tick input { margin: 1px 0 0; accent-color: var(--accent); }
+  .tick small { display: block; margin-top: 4px; font-size: 12px; line-height: 16px; color: var(--muted); }
+  .door { display: flex; align-items: center; gap: 16px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; line-height: 18px; color: var(--muted); }
+  .door button { flex: none; }
+  .guide .error, .guide .empty { margin-top: 16px; }
+  .guide .actions { margin-top: 24px; }
   .sure { width: 400px; }
   .sure h2 { overflow-wrap: anywhere; }
   .sure p { margin-top: 8px; color: var(--muted); }

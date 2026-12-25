@@ -70,6 +70,7 @@ Start a new session, then type `/video-editor` and say what you want. The skills
 
 ### What people can make with it
 
+- **A video guide of any website:** give a link, also a `localhost` one, and get an editable film that shows how the site works.
 - **A film from nothing:** start from a preset or an empty film, and describe what you want.
 - **Many versions of one film:** change the product name or the price and export again. Only the seconds that changed are drawn.
 - **Small fixes without an agent:** wording, colours, volume, timing and scene order need no AI at all.
@@ -96,6 +97,7 @@ Start a new session and ask for a film. [`SKILL.md`](SKILL.md) tells the agent h
 | `node film-editor.mjs check` | Shows what is installed and what is missing |
 | `node film-editor.mjs presets` | Shows what a new film can start from |
 | `node film-editor.mjs new "Spring launch" teaser` | Makes a film and prints its folder |
+| `node film-editor.mjs guide localhost:3000 "how to add a task"` | Makes a video guide of a website. The words are optional. `--save` lets it save things on the site |
 | `node film-editor.mjs films` | Lists your films |
 | `node film-editor.mjs frame spring-launch 4.5` | Saves a picture of one moment |
 | `node film-editor.mjs export spring-launch` | Makes the video. `--draft` is smaller and faster |
@@ -211,6 +213,7 @@ Every film is a normal folder with code, sounds and pictures. Copy it to back it
 
 | Preset | Length | What it is |
 |---|---|---|
+| `guide` | about 1 min | A video guide of a website, made from a link. See [below](#a-video-guide-from-a-link) |
 | `empty` | 10 s | Nothing in it yet |
 | `product` | 28 s | Calm, one take: a promise, an input, then the product |
 | `hype` | 17 s | Fast and loud, big words on the beat |
@@ -221,6 +224,17 @@ Every film is a normal folder with code, sounds and pictures. Copy it to back it
 | `identity` | 26 s | A dot becomes a shape, a letter, a palette and a wall of posters |
 
 The full manual is inside the editor, under Settings.
+
+## A video guide from a link
+
+Choose **New film**, then **Video guide**, and paste a link: a public site, or your own on `localhost`. Your agent looks at the pages, plans a short tour, and Chrome does it for real. You get a normal film with one scene for each step: change the captions, sounds, order and background, ask your agent for more, and export.
+
+- **What to show** is optional. Without it, your agent chooses.
+- **Sites with a sign-in:** choose **Sign in first** and do it yourself in the Chrome window that opens. The guide takes the sign-in from that window. The editor never sees your password. Chrome keeps the sign-in in its own folder, `~/.film-editor/guide-browser`.
+- **It only looks.** Requests that would save or send something after a click are held back, and buttons such as Delete, Pay and Log out are never pressed. Tick **It may save things on the site** to show a whole flow, with a test account.
+- Your agent gets pictures of the pages it films, so do not use it on pages it may not see. Check the film for private data before you share it.
+- Without an agent you get a simple tour along the page's headings.
+- It films pictures of the real page, not a live recording, so videos and animations on the site stand still. Pages that check for robots, and parts inside an iframe, cannot be used.
 
 ## How fast it is
 

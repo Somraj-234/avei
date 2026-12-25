@@ -1,4 +1,5 @@
 [
+  { "id": "guide", "title": "Video guide", "seconds": 60, "text": "Give a link, get a film that shows how the site works. For any website, also one on this computer.", "copy": ["shared", "calm", "guide"], "picture": 12, "link": true },
   { "id": "empty", "title": "Empty film", "seconds": 10, "text": "Nothing in it yet. Tell your agent what to make, or bring your own idea.", "copy": ["shared", "calm", "empty"] },
   { "id": "product", "title": "Product film", "seconds": 28, "text": "Calm, one take. A dot writes your promise, becomes the input, then the product.", "copy": ["shared", "calm", "product"] },
   { "id": "hype", "title": "Hype film", "seconds": 17, "text": "Fast and loud. Big words on the beat, one press fills the screen.", "copy": ["shared", "house", "hype"] },

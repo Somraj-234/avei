@@ -13,6 +13,8 @@ const HELP = `Film editor
   films                  the films, and which one is open
   presets                what a new film can start from
   new "<title>" <preset> make a film
+  guide <link> ["what"]  make a video guide of a website, also one on this computer; "what" = what to show
+       --save            it may save things on the site while it shows them
   export <film>          make the video; --draft is smaller and faster
   frame <film> <seconds> save one picture of the film, to look at it`;
 if (Number(process.versions.node.split('.')[0]) < 22) { console.error(`Film editor needs Node 22 or newer. This is ${process.versions.node}. Get it from https://nodejs.org`); process.exit(1); }
@@ -38,6 +40,11 @@ if (cmd === 'open') {
 } else if (cmd === 'films') { const f = await films(), l = f.filmList(); console.log(l.films.map((n) => `${n === l.open ? '*' : ' '} ${path.join(f.FILMS, n)}`).join('\n')); process.exit(0); }
 else if (cmd === 'presets') { for (const p of (await films()).filmList().presets) console.log(`${p.id.padEnd(10)} ${p.title}, ${p.seconds} s. ${p.text}`); process.exit(0); }
 else if (cmd === 'new') { const f = await films(); try { console.log(path.join(f.FILMS, f.newFilm({ title: words[0], preset: words[1] ?? 'product' }).name)); process.exit(0); } catch (e) { fail(e.message); } }
+else if (cmd === 'guide') {
+  const f = await films(), g = await import('./server/guide.mjs'); try { g.startGuide({ link: words[0], show: words[1], save: flag('save') }); } catch (e) { fail(e.message); }
+  const { job } = g.guideState(); for (let said = ''; job.state === 'working'; await new Promise((r) => setTimeout(r, 200))) if (job.step !== said) console.error(said = job.step);
+  if (job.state !== 'done') fail(`The guide stopped: ${job.error}`); f.openFilm(job.film); console.log(path.join(f.FILMS, job.film)); process.exit(0);
+}
 else if (cmd === 'export' || cmd === 'frame') {
   const f = await films(); try { f.openFilm(words[0] ?? ''); } catch (e) { fail(`${e.message} Films: ${f.listFilms().join(', ')}`); }
   const r = await import('./server/render.mjs');

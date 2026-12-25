@@ -9,7 +9,7 @@ try {
   await load();
   // 1. every preset makes a film that opens, has a picture and moves
   for (const p of presets.filter((x) => x.id !== 'empty')) for (const f of ['jpg', 'mp4']) assert.equal((await fetch(`http://localhost:4692/presets/${p.id}.${f}`)).status, 200, `${p.id}.${f}`);
-  for (const p of presets) { assert.equal((await call('/api/films', 'POST', { title: `Try "${p.id}"'s \\ film`, preset: p.id })).status, 201); await load(); assert.match(await page.locator('h1').innerText(), new RegExp(`Try "${p.id}"'s`)); const seconds = await page.evaluate(() => document.querySelector('.time').innerText.match(/(\d+):(\d+)/g).at(-1)); assert.equal(Math.abs(seconds.split(':').reduce((m, s) => m * 60 + +s, 0) - p.seconds) <= 1, true, `${p.id} is ${seconds}`);
+  for (const p of presets.filter((x) => !x.link)) { assert.equal((await call('/api/films', 'POST', { title: `Try "${p.id}"'s \\ film`, preset: p.id })).status, 201); await load(); assert.match(await page.locator('h1').innerText(), new RegExp(`Try "${p.id}"'s`)); const seconds = await page.evaluate(() => document.querySelector('.time').innerText.match(/(\d+):(\d+)/g).at(-1)); assert.equal(Math.abs(seconds.split(':').reduce((m, s) => m * 60 + +s, 0) - p.seconds) <= 1, true, `${p.id} is ${seconds}`);
     await button('Play').click(); await page.waitForTimeout(700); await button('Pause').click(); assert.ok(p.id === 'empty' || await page.locator('.stage *').count() > 5); }
   assert.deepEqual(errors, []);
 

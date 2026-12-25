@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Tidy | Plan your week</title><meta name="viewport" content="width=device-width">
+<!-- A made-up planner, for the tests and the preview of the video guide. Nothing here is a real product. -->
+<style>
+*{box-sizing:border-box;margin:0}body{font:15px/22px "Segoe UI",system-ui,sans-serif;color:#1d1f24;background:#fff;height:100vh;display:grid;grid-template-columns:232px 1fr}
+aside{background:#f7f7f5;border-right:1px solid #ebebe8;padding:20px 12px;display:flex;flex-direction:column;gap:2px}aside strong{font-size:18px;padding:0 10px 18px}aside button,aside a{all:unset;box-sizing:border-box;padding:8px 10px;border-radius:8px;cursor:pointer;color:#55585f}aside button:hover,aside [aria-current]{background:#ecece8;color:#1d1f24}aside .low{margin-top:auto;font-size:13px}
+main{overflow-y:auto;padding:28px 40px 80px}header{display:flex;align-items:center;gap:12px;margin-bottom:24px}h1{font-size:26px;line-height:34px;font-weight:600;letter-spacing:-.02em;margin-right:auto}h2{font-size:18px;font-weight:600;margin:36px 0 12px}
+input,select,textarea{font:inherit;padding:8px 12px;border:1px solid #dcdcd8;border-radius:8px;background:#fff;width:100%}header input{width:240px}.go{font:inherit;font-weight:500;padding:8px 16px;border:0;border-radius:8px;background:#1f7a5c;color:#fff;cursor:pointer}.go:hover{background:#186449}.quiet{font:inherit;padding:8px 14px;border:0;border-radius:8px;background:#f0f0ed;cursor:pointer}
+.week{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.day{background:#f7f7f5;border-radius:10px;padding:12px;min-height:330px}.day h3{font-size:13px;font-weight:500;color:#7a7d85;margin-bottom:10px}.task{background:#fff;border-radius:8px;padding:10px 12px;margin-bottom:8px;box-shadow:0 0 0 1px #ebebe8}.task small{display:block;color:#7a7d85}.task.is-1{border-left:3px solid #1f7a5c}.task.is-2{border-left:3px solid #d98a29}.task.is-3{border-left:3px solid #5b6ee1}
+.row{display:flex;gap:16px;padding:14px 4px;border-bottom:1px solid #ebebe8}.row span{margin-left:auto;color:#7a7d85}.goals{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.goal{background:#f7f7f5;border-radius:10px;padding:16px 16px 110px;font-size:17px}.bar{height:8px;border-radius:4px;background:#e4e4e0;margin-top:12px}.bar i{display:block;height:8px;border-radius:4px;background:#1f7a5c}
+dialog{border:0;border-radius:14px;padding:24px;width:440px;margin:auto;box-shadow:0 24px 70px rgb(0 0 0/.22)}dialog::backdrop{background:rgb(20 22 28/.35)}dialog label{display:block;margin:16px 0 6px;color:#55585f}dialog menu{display:flex;gap:8px;padding:0;margin-top:22px}
+#cookies{position:fixed;left:50%;bottom:20px;translate:-50%;background:#1d1f24;color:#fff;border-radius:12px;padding:14px 18px;display:flex;gap:12px;align-items:center;z-index:5}
+</style>
+<aside><strong>Tidy</strong><button data-go="week" aria-current="page">Week</button><button data-go="projects">Projects</button><button data-go="goals">Goals</button><a class="low" href="https://example.com/">Our blog</a><button id="out">Log out</button></aside>
+<main></main>
+<dialog><h2 style="margin:0">New task</h2><form method="dialog"><label for="name">Name</label><input id="name" autocomplete="off"><label for="day">Day</label><select id="day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option></select><menu><button class="go" type="button" id="save">Add task</button><button class="quiet">Cancel</button></menu></form></dialog>
+<div id="cookies">We use cookies.<button class="quiet" id="no">Only what is needed</button></div>
+<script>
+const $ = (s) => document.querySelector(s), main = $('main'), days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], tasks = [[0, 'Plan the week', '9:00', 1], [0, 'Write the outline', '11:00', 2], [1, 'Design review', '10:00', 3], [2, 'Draft the page', '9:30', 2], [2, 'Lunch with the team', '12:30', 1], [3, 'Test with two people', '14:00', 3], [4, 'Look back', '16:00', 1]];
+const later = [['Order new chairs', 'no day yet'], ['Read the field notes', 'no day yet'], ['Clean up the archive', 'no day yet'], ['Print the plan', 'no day yet'], ['Water the plants', 'no day yet'], ['Fix the door sign', 'no day yet']];
+const pages = {
+  week: (q = '') => `<header><h1>Your week</h1><input type="search" placeholder="Search tasks" aria-label="Search tasks" value="${q}"><button class="go" id="new">New task</button></header><section class="week" aria-label="Week">${days.map((d, i) => `<div class="day"><h3>${d}</h3>${tasks.filter((t) => t[0] === i && t[1].toLowerCase().includes(q.toLowerCase())).map((t) => `<div class="task is-${t[3]}">${t[1]}<small>${t[2]}</small></div>`).join('')}</div>`).join('')}</section><h2>For later</h2><section aria-label="For later">${later.map(([a, b]) => `<div class="row">${a}<span>${b}</span></div>`).join('')}</section>`,
+  projects: () => `<header><h1>Projects</h1></header>${['Spring page', 'Office move', 'Field notes'].map((p, i) => `<div class="row"><b>${p}</b><span>${i + 2} tasks</span><button class="quiet">Delete</button></div>`).join('')}`,
+  goals: () => `<header><h1>Goals</h1></header><section class="goals" aria-label="Goals">${[['Finish the page', 60], ['Move the office', 35], ['Read more', 80]].map(([g, n]) => `<div class="goal">${g}<div class="bar"><i style="width:${n}%"></i></div></div>`).join('')}</section>`,
+};
+const show = (name) => { main.innerHTML = pages[name](); for (const b of document.querySelectorAll('[data-go]')) b.toggleAttribute('aria-current', b.dataset.go === name); history.replaceState(0, '', `#${name}`); };
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.go) show(b.dataset.go); if (b.id === 'new') $('dialog').showModal(); if (b.id === 'no') { document.cookie = 'cookies=few'; $('#cookies').remove(); } if (b.id === 'out') document.title = 'LOGGED OUT';
+  if (b.id === 'save') { const r = await fetch('/api/tasks', { method: 'POST', body: $('#name').value }).catch(() => null); if (r?.ok) { tasks.push([$('#day').selectedIndex, $('#name').value, '15:00', 3]); $('dialog').close(); show('week'); } }
+});
+main.addEventListener('input', (e) => { const v = e.target.value; if (e.target.type === 'search') { main.innerHTML = pages.week(v); const i = $('main input'); i.focus(); i.setSelectionRange(v.length, v.length); } });
+if (document.cookie.includes('cookies=few')) $('#cookies').remove(); show('week');
+if (location.pathname === '/private' && !document.cookie.includes('signed=yes')) main.innerHTML = '<h1>Sign in</h1><p>Please sign in to see your week.</p>';
+</script></html>

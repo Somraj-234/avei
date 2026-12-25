@@ -46,21 +46,23 @@ export const deleteFilm = async (name) => {
   return filmList();
 };
 
-export const filmList = () => ({ films: listFilms(), open: F.name, presets: presets().map(({ id, title, text, seconds }) => ({ id, title, text, seconds, look: fs.existsSync(path.join(PRESETS, 'pictures', `${id}.mp4`)) })) });
-/** a new film from a preset: its own copy, so changing it never touches the preset or another film */
-export const newFilm = ({ title, preset }) => {
+export const filmList = () => ({ films: listFilms(), open: F.name, presets: presets().map(({ id, title, text, seconds, link }) => ({ id, title, text, seconds, link, look: fs.existsSync(path.join(PRESETS, 'pictures', `${id}.mp4`)) })) });
+/** a new film from a preset: its own copy, so changing it never touches the preset or another film. fill = adds the film's own files; such a film is not opened */
+export const newFilm = ({ title, preset }, fill = null) => {
   const p = presets().find((x) => x.id === preset);
   if (!p) throw new HttpError(400, 'Choose a preset.');
+  if (p.link && !fill) throw new HttpError(400, 'A video guide starts from a link.');
   if (typeof title !== 'string' || !title.trim() || title.length > 80) throw new HttpError(400, 'Give the film a name.');
   const base = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'film';
   let name = base; for (let i = 2; fs.existsSync(path.join(FILMS, name)); i++) name = `${base}-${i}`;
   const to = path.join(FILMS, name);
   try {
     for (const from of p.copy) fs.cpSync(path.join(PRESETS, from), to, { recursive: true });
+    fill?.(to);
     const file = path.join(to, 'src/film.ts'), code = fs.readFileSync(file, 'utf8'), named = code.replace(/title: '[^']*'/, () => `title: ${JSON.stringify(title.trim())}`);
     if (named === code) throw new Error(`Preset ${p.id} has no title in film.ts`);
     fs.writeFileSync(file, named);
   } catch (e) { fs.rmSync(to, { recursive: true, force: true }); throw e; }
-  return openFilm(name);
+  return fill ? { name } : openFilm(name);
 };
 if (listFilms().length) start(); else newFilm({ title: 'My first film', preset: 'product' });

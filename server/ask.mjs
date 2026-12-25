@@ -39,7 +39,7 @@ const describe = (n) => JSON.stringify({ id: n.id, frame: n.source ?? n.frame, s
 export const isWaiting = (n) => n.status === 'open' && (!n.reply || n.again);
 
 /** the chosen model and effort, checked against what the agent has now */
-const choice = async () => { const all = await models().catch(() => []), c = settings().models[provider()?.id] ?? {}, m = all.find((x) => x.id === (c.model ?? 'default')); return { all, model: m || !all.length ? c.model : undefined, effort: !all.length || m?.efforts.includes(c.effort) ? c.effort : undefined }; };
+export const choice = async () => { const all = await models().catch(() => []), c = settings().models[provider()?.id] ?? {}, m = all.find((x) => x.id === (c.model ?? 'default')); return { all, model: m || !all.length ? c.model : undefined, effort: !all.length || m?.efforts.includes(c.effort) ? c.effort : undefined }; };
 export const modelState = async () => { const { all, model, effort } = await choice(); return { models: all, model: model ?? 'default', effort: effort ?? null }; };
 export const chooseModel = async ({ model, effort = null }) => {
   const m = (await models()).find((x) => x.id === model); if (!m) throw new HttpError(400, 'Unknown model.');

@@ -11,6 +11,7 @@ import { engines, keepSound, makeSound, TRIES } from './server/make-sound.mjs';
 import { agentState, chooseModel, modelState, readChat, sendToAgent, skillList, stopAgent, undoAgent, working } from './server/ask.mjs';
 import { allowed, FRAME, pidOnPort, provider, providers, running, saveSettings, settings, show } from './server/needs.mjs';
 import { setup } from './server/setup.mjs';
+import { guideState, guiding, openDoor, startGuide, stopGuide } from './server/guide.mjs';
 import { openApp, stopWithWindow } from './server/window.mjs';
 import { exporting, exportState, saveFrame, showFile, startExport, stopExport, takePicture } from './server/render.mjs';
 
@@ -222,6 +223,10 @@ const handle = async (req, res) => {
   }
   if (url === '/api/films') return sendJson(res, req.method === 'POST' ? 201 : 200, req.method === 'POST' ? newFilm(await readBody(req)) : filmList());
   if (url === '/api/films/open' && req.method === 'POST') return sendJson(res, 200, openFilm((await readBody(req)).name));
+  if (url === '/api/guide' && req.method === 'POST') return sendJson(res, 202, startGuide(await readBody(req)));
+  if (url === '/api/guide' && req.method === 'DELETE') return sendJson(res, 200, stopGuide());
+  if (url === '/api/guide') return sendJson(res, 200, guideState());
+  if (url === '/api/guide/sign-in' && req.method === 'POST') return sendJson(res, 201, openDoor(await readBody(req)));
   if (url === '/api/export' && req.method === 'POST' && working() && agentState().film === F.name) throw new HttpError(409, 'Your agent is changing this film. Export it when that is ready.');
   if (url === '/api/export' && req.method === 'POST') return sendJson(res, 202, startExport(await readBody(req)));
   if (url === '/api/export' && req.method === 'DELETE') return sendJson(res, 200, stopExport());
@@ -263,7 +268,7 @@ const server = http.createServer((req, res) => handle(req, res).catch((e) => {
   if (res.headersSent) return res.destroy();
   sendJson(res, e.status ?? 500, { error: e.status ? e.message : `Something went wrong: ${e.message}` });
 }));
-const APP = process.argv.includes('--app'), AGAIN = Boolean(process.env.EDITOR_AGAIN), busy = () => exporting() || working();
+const APP = process.argv.includes('--app'), AGAIN = Boolean(process.env.EDITOR_AGAIN), busy = () => exporting() || working() || guiding();
 // A second start replaces the running editor, which may be older than the files on disk. With a window of its own, it only opens the window.
 let replaced = false;
 server.on('error', async (e) => {

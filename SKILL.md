@@ -22,6 +22,7 @@ A film is a folder of code. You write the film; the user watches it in the edito
 | `films` | the films with their folders; `*` is the open one |
 | `presets` | what a new film can start from |
 | `new "<title>" <preset>` | makes a film and prints its folder |
+| `guide <link> ["what to show"]` | makes a video guide of a website, also one on localhost, and prints its folder. `--save` lets it save things on the site: only when the user says so |
 | `frame <film> <seconds>` | saves a picture of one moment and prints its path. Look at it |
 | `export <film>` | makes the video and prints its path; `--draft` is faster |
 | `check` | what is installed and what is missing |
@@ -39,6 +40,7 @@ A film is a folder of code. You write the film; the user watches it in the edito
 - The picture is React code in `src/`, drawn with Remotion. Every value comes from the frame number: no CSS transitions, timers, random numbers or clicks. Times are counted in beats: `b(n)` is beat n. Move a scene by changing its beat in one place, and check that the next one still fits.
 - `src/kit.tsx` has the parts: `tw` (a value over time), `spring`, `hop`, `wide` (width of a text), `Words`, `Dot`, `Name`, `Box`, `cueList`, `keyCues`. Use them before you write new ones.
 - A film made from the `empty` preset has one empty scene. Agree on the idea first, then set `LEN`, `SCENES`, `CUES` and the picture in `src/Empty.tsx`. `SILENT` means no music; `CALM` is ready in `public/music`.
+- A film made by `guide` keeps its steps in `src/tour.json` (`say` and `more` are the captions, `box` is what is pressed or marked, the pictures are in `public/tour`). Change words, order or number of steps there; the times follow. New pictures of the site need a new `guide`.
 - Wrap a text in `t('…')` when the film measures or types it, so the user can still edit it. `check()` gives a plain message when a text does not fit.
 - Files for the film go in `public/` and are used with `staticFile('…')`. Sounds are in `public/sfx`, music in `public/music`.
 - `edits.json` holds what the user changed in the editor (`texts`, `backgrounds`, `audio`, `scenes`). It wins over the code. Read it, never change it. A text is found there by its original wording, so if you change wording in the code, say so.

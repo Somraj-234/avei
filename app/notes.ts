@@ -3,7 +3,9 @@ import type { Item } from './pick';
 export type Note = { id: number; status: 'open' | 'done'; frame: number; source?: number; scene?: string | null; text: string; item: Item | null; images: string[]; picture: string | null; pictureError?: string; reply: string | null; again?: boolean; createdAt: string };
 
 export type ExportJob = { film: string; quality: 'full' | 'draft'; state: 'preparing' | 'drawing' | 'sound' | 'done' | 'failed' | 'stopped'; progress: number; startedAt: number; seconds?: number; file: string | null; error: string | null };
-export type FilmList = { films: string[]; open: string; presets: { id: string; title: string; text: string; seconds: number; look: boolean }[] };
+export type FilmList = { films: string[]; open: string; presets: { id: string; title: string; text: string; seconds: number; look: boolean; link?: boolean }[] };
+/** a video guide being made from a link. signIn = a window for signing in is open */
+export type GuideState = { job: { state: 'working' | 'done' | 'failed' | 'stopped'; step: string; link: string; film: string | null; error: string | null } | null; signIn: boolean };
 export type AgentState = { agent: string | null; film: string | null; canUndo: boolean; job: { id: number; state: 'working' | 'done' | 'failed' | 'stopped'; step: string; error: string | null; changed: boolean } | null };
 /** one message to the agent, with the notes that went along and what came of it */
 export type Turn = { id: number; at: string; state: 'working' | 'done' | 'failed' | 'stopped'; text: string; images: string[]; notes: { id: number; text: string }[]; answers: Record<string, string>; reply: string; error: string | null; model?: string; seconds?: number; changed?: boolean; undone?: boolean };
@@ -50,6 +52,10 @@ export const api = {
   openFilm: (name: string) => call<object>('POST', '/api/films/open', { name }),
   deleteFilm: (name: string) => call<FilmList>('DELETE', '/api/films', { name }),
   newFilm: (title: string, preset: string) => call<object>('POST', '/api/films', { title, preset }),
+  guide: () => call<GuideState>('GET', '/api/guide'),
+  makeGuide: (link: string, show: string, save: boolean) => call<GuideState>('POST', '/api/guide', { link, show, save }),
+  stopGuide: () => call<GuideState>('DELETE', '/api/guide'),
+  signIn: (link: string) => call<GuideState>('POST', '/api/guide/sign-in', { link }),
   library: (tab: string) => call<LibraryItem[]>('GET', `/api/library/${tab}`),
   board: () => call<BoardData>('GET', '/api/board'),
   saveBoard: (b: BoardData) => call<object>('PUT', '/api/board', b),
