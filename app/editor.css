@@ -446,7 +446,7 @@ body { margin: 0; background: var(--page); }
   .chat > :is(.only, .notice, .error) { flex: none; margin: 0; padding: 8px 24px; }
   .chat > .only { padding-bottom: 0; }
   .notice { color: var(--muted); }
-  .thread { flex: 1; min-height: 0; overflow-y: auto; margin-top: 8px; padding: 16px 24px; mask: linear-gradient(transparent, #000 16px, #000 calc(100% - 16px), transparent); }
+  .thread { position: relative; flex: 1; min-height: 0; overflow-y: auto; margin-top: 8px; padding: 16px 24px; mask: linear-gradient(transparent, #000 16px, #000 calc(100% - 16px), transparent); }
   .thread:focus-visible { outline-offset: -2px; }
   .thread > ul > li + li { margin-top: 24px; }
   .turn > * + * { margin-top: 12px; }

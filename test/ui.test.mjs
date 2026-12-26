@@ -1,8 +1,9 @@
 // The page itself: sizes and limits, small windows, full screen, docs, and everything by keyboard alone.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { begin } from './start.mjs';
 
-const { errors, page, call, load, json, end, button } = await begin(4693), key = (k) => page.keyboard.press(k), wait = (ms = 300) => page.waitForTimeout(ms);
+const { errors, sample, page, call, load, json, end, button } = await begin(4693), key = (k) => page.keyboard.press(k), wait = (ms = 300) => page.waitForTimeout(ms);
 const label = () => page.evaluate(() => document.activeElement?.getAttribute('aria-label') || document.activeElement?.textContent || '');
 const tabTo = async (name, max = 45) => { for (let i = 0; i < max; i++) { await key('Tab'); if (name.test(await label())) return; } assert.fail(`Tab never reached ${name}`); };
 const shot = async (name) => { if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` }); };
@@ -54,5 +55,11 @@ try {
   await button('Settings').click(); await page.getByRole('radio', { name: /^Claude Code/ }).waitFor(); await shot('settings'); await button('What it needs').click(); await page.locator('.needs li').first().waitFor(); await shot('needs'); await button('What this is').click(); await page.waitForFunction(() => { const p = [...document.querySelectorAll('.docs-picture')]; p.forEach((i) => { i.loading = 'eager'; }); return p.length === 6 && p.every((i) => i.naturalWidth > 600); });
   await shot('docs-top'); const look = () => page.getByRole('button', { name: /^Use the .* look/ }).click(); await look(); await wait(); await shot('docs-dark'); const place = (n) => page.locator('.places').getByRole('button', { name: n }).click(); await place('Library'); await button('Skills').click(); await wait(500); await shot('skills-dark'); await button('Assets').click(); await wait(500); await shot('assets-dark'); await look(); await button('Settings').click();
   await page.getByRole('navigation', { name: 'Settings' }).getByRole('button', { name: 'Keyboard' }).click(); await wait(500); await page.getByRole('heading', { name: 'Keyboard' }).waitFor(); assert.ok((await page.getByRole('heading', { name: 'Keyboard' }).boundingBox()).y < 500); await shot('docs'); await page.getByRole('button', { name: /^Open the board/ }).first().click(); await page.locator('.board').waitFor();
+
+  // 8. a long chat scrolls in its own list and never makes the page taller than the window
+  const tall = () => page.evaluate(() => document.documentElement.scrollHeight - innerHeight); assert.equal(await tall(), 0, 'settings');
+  await page.setViewportSize({ width: 1536, height: 730 }); for (let i = 0; i < 12; i++) await call('/api/notes', 'POST', { frame: 30, source: 30, scene: 'Sun', text: 'Move this' });
+  const kept = `${sample}/notes/notes.json`; fs.writeFileSync(kept, JSON.stringify(JSON.parse(fs.readFileSync(kept, 'utf8')).map((n) => ({ ...n, status: 'done', reply: 'It is in the middle now. '.repeat(12) }))));
+  await load(); await button('Chat').click(); await page.locator('.reply').last().waitFor(); assert.ok(await page.locator('.thread').evaluate((e) => e.scrollHeight > 2 * e.clientHeight)); assert.equal(await tall(), 0, 'chat');
   assert.deepEqual(errors, []);
 } finally { await end(); }
