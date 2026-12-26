@@ -65,6 +65,27 @@ for (const b of $$('[data-clip]')) {
   b.onblur = () => clip.pause();
 }
 
+// ---------------- the ball in the export post: a frame is a function of its number ----------------
+const slide = $('[data-ball]');
+if (slide) {
+  const say = $('output', slide.parentElement), ball = $('.ball-stage i', slide.parentElement);
+  const show = () => { const f = Number(slide.value), k = f / 60; ball.style.left = `calc(${k} * (100% - 32px))`; ball.style.translate = `0 ${-90 * Math.abs(Math.sin(k * Math.PI * 2))}px`; say.textContent = `frame ${f}\nx = ${Math.round(k * 500)}`; };
+  slide.oninput = show; show();
+}
+
+// ---------------- docs and long posts: the part you are reading, in the list at the side ----------------
+const list = $('.docs nav ul');
+if (list) {
+  const links = $$('a', list), heads = links.map((a) => $(a.hash)); let asked = false, last;
+  const mark = () => {
+    asked = false; const now = links[Math.max(0, heads.findLastIndex((h) => h.getBoundingClientRect().top < 120))]; if (now === last) return;
+    last = now; for (const a of links) current(a, a === now);
+    const a = now.getBoundingClientRect(), l = list.getBoundingClientRect(); if (a.top < l.top) list.scrollTop += a.top - l.top; else if (a.bottom > l.bottom) list.scrollTop += a.bottom - l.bottom;   // in a low window the list scrolls too
+  };
+  const ask = () => { if (!asked) { asked = true; requestAnimationFrame(mark); } };
+  addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); mark();
+}
+
 // ---------------- the timeline of this page ----------------
 const reel = $('[data-reel]');
 if (reel) {
@@ -82,7 +103,7 @@ if (mini) {
   const LEN = 12, SCENES = [0, 3, 6, 9.5], stage = $('.stage', mini), film = $('.film', mini), scrub = $('[data-scrub]', mini), chosen = $('[data-chosen]', mini), form = $('[data-form]', mini), item = (id) => $(`[data-item="${id}"]`, film);
   const ITEMS = { title: { name: 'Title', at: 2, controls: ['text', 'size'] }, ask: { name: 'Request', at: 5.2, controls: ['text'] }, caption: { name: 'Caption', at: 8.6, controls: ['text', 'size'] }, end: { name: 'Name', at: 11.5, controls: ['text', 'size'] }, dot: { name: 'Dot', at: 2, controls: ['colour'] }, back: { name: 'Background', at: 2, controls: ['back'] } };
   const FULL = { title: 104, ask: 38, caption: 40, end: 120 }, WIDE = { title: 1120, ask: 460, caption: 1100, end: 1080 };
-  let state = { text: Object.fromEntries(Object.keys(FULL).map((k) => [k, item(k).textContent])), size: { title: 100, ask: 100, caption: 100, end: 100 }, colour: '#1f5eff', back: '#f3f5f0' }, past = [], pick = null, playing = !still.matches, inView = false;
+  let state = { text: Object.fromEntries(Object.keys(FULL).map((k) => [k, item(k).textContent])), size: { title: 100, ask: 100, caption: 100, end: 100 }, colour: '#0e5ae3', back: '#f3f5f0' }, past = [], pick = null, playing = !still.matches, inView = false;
 
   // the film's own clock is its animations: they are read, never copied
   const anims = () => mini.getAnimations({ subtree: true }).filter((a) => a.animationName?.startsWith('f-')), clock = () => anims().find((a) => a.animationName === 'f-head');
@@ -137,3 +158,6 @@ if (mini) {
   setInterval(() => { if (playing && inView && !document.hidden) label(); }, 100);
   document.fonts.ready.then(() => { draw(); if (still.matches) seek(2); run(); });
 }
+
+// ---------------- Vercel Web Analytics: only the host has this file, so not on your own computer ----------------
+if (!['localhost', '127.0.0.1'].includes(location.hostname)) { const s = document.createElement('script'); s.defer = true; s.src = '/_vercel/insights/script.js'; document.head.append(s); }

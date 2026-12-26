@@ -1,7 +1,7 @@
 // What every page of the website shares. React runs only while the site is built; the visitor gets plain HTML.
 import React from 'react';
 
-export const SITE = 'https://avei-six.vercel.app';
+export const SITE = 'https://www.avei.space';
 export const REPO = 'https://github.com/Somraj-234/avei';
 export const CUE_SHEET = 'https://github.com/moguzbulbul/cue-sheet';
 export const CLONE = 'git clone https://github.com/Somraj-234/avei.git film-editor\ncd film-editor\nnode film-editor.mjs open';
@@ -53,7 +53,7 @@ export const Page: React.FC<{ info: PageInfo; css: string; script: string; child
     <title>{info.title}</title><meta name="description" content={info.description} />
     <link rel="canonical" href={SITE + info.path} />
     <meta property="og:type" content={info.type ?? 'website'} /><meta property="og:site_name" content="AVEI" /><meta property="og:title" content={info.title} /><meta property="og:description" content={info.description} /><meta property="og:url" content={SITE + info.path} />
-    <meta property="og:image" content={`${SITE}/og.png`} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content="The AVEI editor: a film with a selected title, a note to the agent and a timeline" /><meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:image" content={`${SITE}/og.png`} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content="The name AVEI with a playhead through it: solid letters on the left, outlines on the right" /><meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#f4f4f2" media="(prefers-color-scheme: light)" /><meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" /><link rel="apple-touch-icon" href="/icon.png" />
     <link rel="alternate" type="application/json" href="/avei.json" title="Facts about AVEI" /><link rel="alternate" type="text/plain" href="/llms.txt" title="AVEI for language models" />

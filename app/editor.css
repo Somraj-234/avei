@@ -1,5 +1,5 @@
 /* Values: standard-design skill, measured on Emil Kowalski's animations.dev. Text is 12/16, 13/20, 14/20, 16/1.65 or 20/28, weight 400 or 500:
-   a heading stands out by colour, weight and the space above it, not by size. 4px grid, radius 6/8/12. One accent: #1f5eff. */
+   a heading stands out by colour, weight and the space above it, not by size. 4px grid, radius 6/8/12. One accent: #0e5ae3. */
 /* the editor's own font; the film loads its own */
 @font-face { font-family: "Open Runde"; font-weight: 400; src: url("/fonts-ui/OpenRunde-Regular.woff"); }
 @font-face { font-family: "Open Runde"; font-weight: 500; src: url("/fonts-ui/OpenRunde-Medium.woff2"); }
@@ -7,7 +7,7 @@
   color-scheme: light;
   --page: #f4f4f2; --panel: #fdfdfc; --raised: #fff; --hover: rgb(0 0 0 / .05); --fill: #e9e9e6; --fill-on: #d8d8d3;
   --text: #21201c; --body: rgb(33 32 28 / .85); --muted: #63635e; --caption: #82827c; --hint: #8d8d86; --under: #bcbbb5; --line: rgb(0 0 0 / .09); --field: rgb(0 0 0 / .46); --strong: #21201c; --on-strong: #fff;
-  --accent: #1f5eff; --accent-hover: #174bd0; --accent-text: #1f5eff; --accent-soft: #ebf0ff; --bad: #b3261e; --out: cubic-bezier(.23, 1, .32, 1);
+  --accent: #0e5ae3; --accent-hover: #0b4bc0; --accent-text: #0e5ae3; --accent-soft: #e7effd; --bad: #b3261e; --out: cubic-bezier(.23, 1, .32, 1);
   --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2363635e' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
   --menu: 0 0 0 1px rgb(0 0 0 / .08), 0 4px 8px -4px rgb(0 0 0 / .04), 0 16px 24px -8px rgb(0 0 0 / .1);
 }
@@ -15,7 +15,7 @@
   color-scheme: dark;
   --page: #111110; --panel: #191918; --raised: #222221; --hover: rgb(255 255 255 / .07); --fill: #2a2a28; --fill-on: #494844;
   --text: #eeeeec; --body: rgb(238 238 236 / .85); --muted: #b5b3ad; --caption: #7c7b74; --hint: #6f6d66; --under: #62605b; --line: rgb(255 255 255 / .1); --field: rgb(255 255 255 / .4); --strong: #eeeeec; --on-strong: #191918;
-  --accent: #2f69ff; --accent-hover: #2459e0; --accent-text: #8fb0ff; --accent-soft: #1b2540; --bad: #ff9592;
+  --accent: #2b6ff0; --accent-hover: #1f5cd0; --accent-text: #8cb2f9; --accent-soft: #14223d; --bad: #ff9592;
   --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23b5b3ad' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
   --menu: 0 0 0 1px rgb(255 255 255 / .1), 0 16px 24px -8px rgb(0 0 0 / .5);
 }
@@ -302,13 +302,13 @@ body { margin: 0; background: var(--page); }
   .full-button:hover, .full-button:focus-visible { opacity: 1; background: rgb(20 20 18 / .85); }
   main.is-full { margin: 0; background: #000; }
   .is-full .cover { cursor: default; }
-  .full-bar { position: absolute; z-index: 2; inset: auto 0 24px; margin: auto; display: flex; align-items: center; gap: 12px; width: min(720px, calc(100% - 48px)); padding: 8px 12px; border-radius: 12px; background: rgb(20 20 18 / .82); --accent-text: #8fb0ff; --fill-on: rgb(255 255 255 / .3); --muted: #fff; --text: #fff; --hover: rgb(255 255 255 / .14); transition: opacity .2s ease; }
+  .full-bar { position: absolute; z-index: 2; inset: auto 0 24px; margin: auto; display: flex; align-items: center; gap: 12px; width: min(720px, calc(100% - 48px)); padding: 8px 12px; border-radius: 12px; background: rgb(20 20 18 / .82); --accent-text: #8cb2f9; --fill-on: rgb(255 255 255 / .3); --muted: #fff; --text: #fff; --hover: rgb(255 255 255 / .14); transition: opacity .2s ease; }
   .full-bar.is-quiet { opacity: 0; }
   .is-full:has(.is-quiet), .is-full:has(.is-quiet) .cover { cursor: none; }
   .full-bar .seek { flex: 1; min-width: 0; }
   .full-bar .time { margin: 0; white-space: nowrap; }
   .is-picking + .cover { pointer-events: none; }
-  .outline { position: absolute; outline: 2px solid #1f5eff; outline-offset: 3px; border-radius: 2px; }
+  .outline { position: absolute; outline: 2px solid #0e5ae3; outline-offset: 3px; border-radius: 2px; }
   .outline.is-hover { outline-width: 1px; }
 
   /* controls */

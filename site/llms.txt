@@ -6,28 +6,28 @@ AVEI stands for Agentic Video Editor Interface. It runs on the user's own comput
 
 ## Docs
 
-- [Quick start](https://avei-six.vercel.app/docs/#start)
-- [What you need](https://avei-six.vercel.app/docs/#needs)
-- [Use it from your agent](https://avei-six.vercel.app/docs/#agent)
-- [Your first film](https://avei-six.vercel.app/docs/#first-film)
-- [Presets](https://avei-six.vercel.app/docs/#presets)
-- [Edit by hand](https://avei-six.vercel.app/docs/#editing)
-- [Notes and chat](https://avei-six.vercel.app/docs/#notes)
-- [Video guide from a link](https://avei-six.vercel.app/docs/#guide)
-- [Export](https://avei-six.vercel.app/docs/#export)
-- [Commands](https://avei-six.vercel.app/docs/#commands)
-- [Where things are kept](https://avei-six.vercel.app/docs/#files)
-- [If something goes wrong](https://avei-six.vercel.app/docs/#trouble)
-- [Questions](https://avei-six.vercel.app/docs/#questions)
-- [Instructions for agents](https://avei-six.vercel.app/agents.md)
-- [Facts as JSON](https://avei-six.vercel.app/avei.json)
+- [Quick start](https://www.avei.space/docs/#start)
+- [What you need](https://www.avei.space/docs/#needs)
+- [Use it from your agent](https://www.avei.space/docs/#agent)
+- [Your first film](https://www.avei.space/docs/#first-film)
+- [Presets](https://www.avei.space/docs/#presets)
+- [Edit by hand](https://www.avei.space/docs/#editing)
+- [Notes and chat](https://www.avei.space/docs/#notes)
+- [Video guide from a link](https://www.avei.space/docs/#guide)
+- [Export](https://www.avei.space/docs/#export)
+- [Commands](https://www.avei.space/docs/#commands)
+- [Where things are kept](https://www.avei.space/docs/#files)
+- [If something goes wrong](https://www.avei.space/docs/#trouble)
+- [Questions](https://www.avei.space/docs/#questions)
+- [Instructions for agents](https://www.avei.space/agents.md)
+- [Facts as JSON](https://www.avei.space/avei.json)
 - [README](https://raw.githubusercontent.com/Somraj-234/avei/main/README.md)
 - [SKILL.md](https://raw.githubusercontent.com/Somraj-234/avei/main/SKILL.md)
 
 ## Blog
 
-- [Why changing one word should not cost you a full export](https://avei-six.vercel.app/blog/only-the-changed-seconds/): How AVEI keeps a film in one-second pieces, so an 87-second film with one changed text exports in 18.1 s instead of 103.3 s.
-- [Paste a link, get a video guide you can still edit](https://avei-six.vercel.app/blog/film-a-website-from-a-link/): AVEI turns any website, also one on localhost, into a short guide film with one editable scene for each step.
+- [How we made film exports faster than Remotion](https://www.avei.space/blog/how-we-made-exports-faster-than-remotion/): How code becomes a video, where the time goes, and how AVEI exports an 87-second film in 66.6 s instead of 103.3 s, or 18.1 s after one text change. With all measurements.
+- [Paste a link, get a video guide you can still edit](https://www.avei.space/blog/film-a-website-from-a-link/): AVEI turns any website, also one on localhost, into a short guide film with one editable scene for each step.
 
 ## Questions
 

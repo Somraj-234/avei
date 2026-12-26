@@ -36,7 +36,7 @@ export const Mini: React.FC = () => <section className="mini" aria-label="A smal
       <form data-form hidden><div className="form-head"><h2 data-form-name>Title</h2><button type="button" className="icon-button" data-back aria-label="Back to all parts"><svg className="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m6 6 8 8M14 6l-8 8" /></svg></button></div>
         <label data-for="text">Wording<input type="text" name="text" maxLength={24} autoComplete="off" spellCheck={false} /></label>
         <label data-for="size">Size<input type="range" name="size" min="60" max="130" defaultValue="100" /></label>
-        <fieldset data-for="colour"><legend>Colour</legend>{[['Blue', '#1f5eff'], ['Orange', '#f0531c'], ['Green', '#17804a'], ['Pink', '#d6336c'], ['Black', '#16181a']].map(([n, c]) => <label key={c} className="swatch"><input type="radio" name="colour" value={c} aria-label={n} /><i style={{ background: c }} /></label>)}</fieldset>
+        <fieldset data-for="colour"><legend>Colour</legend>{[['Blue', '#0e5ae3'], ['Orange', '#f0531c'], ['Green', '#17804a'], ['Pink', '#d6336c'], ['Black', '#16181a']].map(([n, c]) => <label key={c} className="swatch"><input type="radio" name="colour" value={c} aria-label={n} /><i style={{ background: c }} /></label>)}</fieldset>
         <fieldset data-for="back"><legend>Colour</legend>{[['Paper', '#f3f5f0'], ['White', '#ffffff'], ['Sand', '#efe6d8'], ['Sky', '#dfeaf7'], ['Night', '#161614']].map(([n, c]) => <label key={c} className="swatch"><input type="radio" name="back" value={c} aria-label={n} /><i style={{ background: c }} /></label>)}</fieldset>
       </form></div>
     <div id="panel-chat" role="tabpanel" aria-labelledby="tab-chat" hidden>

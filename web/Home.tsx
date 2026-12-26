@@ -14,7 +14,7 @@ const Export: React.FC = () => <article className="export" data-see>
   <fieldset className="switch"><legend className="sr">What changed since the last export</legend>{TIMES.map(([id, name]) => <label key={id}><input type="radio" name="export" id={`export-${id}`} value={id} defaultChecked={id === 'one'} />{name}</label>)}</fieldset>
   <div className="export-result">{TIMES.map(([id, name, time, more]) => <p key={id} className={`took is-${id}`}><strong>{time}<small> s</small></strong><span>{name}, {more}× faster</span></p>)}<p className="took is-other"><strong>103.3<small> s</small></strong><span>Remotion, the same film</span></p></div>
   <svg className="cells" viewBox="0 0 870 40" preserveAspectRatio="none" aria-hidden="true">{Array.from({ length: 87 }, (_, i) => <rect key={i} className={i > 33 && i < 41 ? 'is-changed' : undefined} x={i * 10 + 0.75} y="0" width="8.5" height="40" rx="1.5" style={{ '--i': i } as React.CSSProperties} />)}</svg>
-  <p className="fine"><span className="key" /> drawn again <span className="key is-kept" /> used again. The film is 87 seconds; which seconds change is an example. Measured on one laptop. <a href="/blog/only-the-changed-seconds/">How we measured</a></p>
+  <p className="fine"><span className="key" /> drawn again <span className="key is-kept" /> used again. The film is 87 seconds; which seconds change is an example. Measured on one laptop. <a href="/blog/how-we-made-exports-faster-than-remotion/">How we measured</a></p>
 </article>;
 
 const Notes: React.FC = () => <svg className="art art-notes" viewBox="23 14 514 256" aria-hidden="true">

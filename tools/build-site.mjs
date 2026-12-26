@@ -9,7 +9,7 @@ const ROOT = path.dirname(import.meta.dirname), WEB = path.join(ROOT, 'web'), SI
 const bundle = async (options) => (await build({ bundle: true, write: false, logLevel: 'error', ...options })).outputFiles[0].text;
 export const load = async (file) => {
   const out = path.join(ROOT, 'node_modules', `.${file}-${process.pid}.mjs`);   // next to react, so it is found
-  fs.writeFileSync(out, await bundle({ entryPoints: [path.join(WEB, file)], format: 'esm', platform: 'node', packages: 'external', define: { 'process.env.NODE_ENV': '"production"' }, tsconfigRaw: { compilerOptions: { jsx: 'react-jsx' } } }));
+  fs.writeFileSync(out, await bundle({ entryPoints: [path.join(WEB, file)], format: 'esm', platform: 'node', packages: 'external', loader: { '.html': 'text' }, define: { 'process.env.NODE_ENV': '"production"' }, tsconfigRaw: { compilerOptions: { jsx: 'react-jsx' } } }));
   try { return await import(`file://${out.replaceAll('\\', '/')}`); } finally { fs.rmSync(out); }
 };
 /** all text files of the site, by path */

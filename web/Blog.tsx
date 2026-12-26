@@ -1,20 +1,13 @@
 import React from 'react';
-import { CUE_SHEET, Open, REPO } from './parts';
+import { CUE_SHEET, Open } from './parts';
+import rendering from './rendering.html';
 
-export type Post = { slug: string; title: string; description: string; date: string; body: React.ReactNode };
+export type Post = { slug: string; title: string; description: string; date: string; /** the headings, for a long post */ contents?: string[][]; body: React.ReactNode };
 export const day = (date: string) => new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
-const Bars: React.FC = () => <figure className="bars"><figcaption>Whole export of an 87-second film, in seconds. Shorter is better.</figcaption><dl>{[['Remotion', 103.3], ['AVEI, first export', 66.6], ['AVEI, one text changed', 18.1], ['AVEI, nothing changed', 9.9]].map(([n, s], i) => <div key={n} className={i ? 'is-ours' : undefined}><dt>{n}</dt><dd><i style={{ width: `${(Number(s) / 103.3) * 100}%` }} /><span>{s}</span></dd></div>)}</dl></figure>;
-
 export const POSTS: Post[] = [
-  { slug: 'only-the-changed-seconds', date: '2026-12-26', title: 'Why changing one word should not cost you a full export', description: 'How AVEI keeps a film in one-second pieces, so an 87-second film with one changed text exports in 18.1 s instead of 103.3 s.', body: <>
-    <p>Most changes at the end of a film are tiny: a word, a colour, a price. The export does not care. It draws every frame again, and you wait for all of it.</p>
-    <p>AVEI draws only the seconds that look different.</p><Bars />
-    <h2>A film in pieces</h2><p>The film is stored in pieces of one second, and each piece is named by what it looks like. If a second looks the same as last time, its piece is used again. This also works when you move scenes around, because a piece does not know where in the film it was.</p>
-    <h2>The first export is faster too</h2><p>Films in AVEI are <a href="https://www.remotion.dev">Remotion</a> films, and the preview and the sound are Remotion’s. Only the drawing of the exported picture is our own. Remotion takes a screenshot of the page for every frame. AVEI draws the page straight into a canvas and packs it with the video encoder that is already in Chrome.</p>
-    <p>Two more things help. A frame that is the same as the one before is not drawn again, and up to four browser tabs draw at the same time while the sound is mixed.</p>
-    <h2>What these numbers do not say</h2><ul><li>They come from one laptop (Intel Core i5-1340P, 16 GB, Windows 11) and two films. The other film, 29 seconds long, went from 30.3 s to 8.5 s after one changed text.</li><li>The first export was 1.3 to 2.3 times faster in all 12 rounds we measured. In one earlier try, on a laptop that was slowing itself down, both took the same time.</li><li>The pictures are not bit for bit the same. They were 99.7 % and 99.95 % alike, measured with SSIM. Very light greys can be one step greener.</li><li>The fast drawing uses a <a href="https://github.com/WICG/html-in-canvas">Chrome feature that is still experimental</a>. If it is missing or fails, AVEI uses Remotion’s own drawing: slower, but it works.</li><li>Remotion does far more than this: rendering on servers and in the cloud, many formats, and a stable public API.</li></ul>
-    <h2>Measure it yourself</h2><p>The benchmark is in the repository. Three rounds take about 10 minutes: <code>node tools/benchmark.mjs</code>. If your numbers look different, <a href={`${REPO}/issues`}>tell us</a>.</p></> },
+  { slug: 'how-we-made-exports-faster-than-remotion', date: '2026-12-26', title: 'How we made film exports faster than Remotion', description: 'How code becomes a video, where the time goes, and how AVEI exports an 87-second film in 66.6 s instead of 103.3 s, or 18.1 s after one text change. With all measurements.',
+    contents: [...rendering.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g)].map(([, id, title]) => [id, title]), body: <div dangerouslySetInnerHTML={{ __html: rendering }} /> },
   { slug: 'film-a-website-from-a-link', date: '2026-12-25', title: 'Paste a link, get a video guide you can still edit', description: 'AVEI turns any website, also one on localhost, into a short guide film with one editable scene for each step.', body: <>
     <p>A screen recording is finished the moment you stop it. If a caption is wrong, or the button moved, you record again.</p>
     <p>The video guide in AVEI starts from a link and ends as a normal film. Every step is a scene. You can change its caption, move it, delete it, or ask your agent to do it.</p>
@@ -27,4 +20,7 @@ export const POSTS: Post[] = [
     <h2>Try it</h2><p>In the editor, choose New film, then Video guide. Or from a terminal: <code>node film-editor.mjs guide localhost:3000 "how to add a task"</code>.</p></> },
 ];
 export const Blog: React.FC = () => <div className="wrap blog"><h1>Blog</h1><ul>{POSTS.map((p) => <li key={p.slug}><time dateTime={p.date}>{day(p.date)}</time><div><h2><a href={`/blog/${p.slug}/`}>{p.title}</a></h2><p>{p.description}</p></div></li>)}</ul></div>;
-export const PostPage: React.FC<{ post: Post }> = ({ post }) => <article className="wrap post prose"><p className="back"><a href="/blog/">Blog</a></p><h1>{post.title}</h1><p className="lede"><time dateTime={post.date}>{day(post.date)}</time></p>{post.body}<p className="row"><Open /></p></article>;
+export const PostPage: React.FC<{ post: Post }> = ({ post }) => {
+  const article = <article className={`post prose${post.contents ? '' : ' wrap'}`}><p className="back"><a href="/blog/">Blog</a></p><h1>{post.title}</h1><p className="lede"><time dateTime={post.date}>{day(post.date)}</time></p>{post.body}<p className="row"><Open /></p></article>;
+  return post.contents ? <div className="wrap docs"><nav aria-label="On this page"><ul>{post.contents.map(([id, title]) => <li key={id}><a href={`#${id}`}>{title}</a></li>)}</ul></nav>{article}</div> : article;
+};

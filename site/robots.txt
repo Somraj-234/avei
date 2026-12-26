@@ -1,5 +1,5 @@
-# Everyone may read this site, AI crawlers too. Facts for them: https://avei-six.vercel.app/llms.txt
+# Everyone may read this site, AI crawlers too. Facts for them: https://www.avei.space/llms.txt
 User-agent: *
 Allow: /
 
-Sitemap: https://avei-six.vercel.app/sitemap.xml
+Sitemap: https://www.avei.space/sitemap.xml

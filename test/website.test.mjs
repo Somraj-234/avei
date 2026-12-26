@@ -53,8 +53,20 @@ test('in the browser', async (t) => {
       t.test('light, dark and small', async () => {
         const page = await open('/', { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, colorScheme: 'light' }), back = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
         const before = await back(); await page.locator('.top [data-theme-button]').click(); assert.notEqual(await back(), before); await page.reload(); assert.notEqual(await back(), before);
-        for (const where of ['/', '/docs/', '/blog/', '/blog/only-the-changed-seconds/', '/editor/?port=1', '/404.html']) { await page.goto(url + where); assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360, where); }
+        for (const where of ['/', '/docs/', '/blog/', '/blog/how-we-made-exports-faster-than-remotion/', '/editor/?port=1', '/404.html']) { await page.goto(url + where); assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360, where); }
         await page.goto(url); for (const e of await page.locator('[data-see]').all()) { await e.scrollIntoViewIfNeeded(); await page.waitForFunction((n) => n.classList.contains('is-seen'), await e.elementHandle()); }
+      }),
+      t.test('the list at the side shows the part you read', async () => {
+        const page = await open('/docs/', { viewport: { width: 1440, height: 600 } }), marked = page.locator('.docs nav [aria-current]');
+        for (const where of ['/docs/', '/blog/how-we-made-exports-faster-than-remotion/']) {
+          await page.goto(url + where); assert.equal(await marked.count(), 1);
+          for (const link of await page.locator('.docs nav a').all()) { await link.click(); await page.waitForFunction((h) => document.querySelector('.docs nav [aria-current]').getAttribute('href') === h, await link.getAttribute('href')); assert.equal(await marked.count(), 1); }
+          await page.evaluate(() => scrollTo(0, 0)); await page.waitForFunction(() => document.querySelector('.docs nav a').hasAttribute('aria-current')); const [a, l] = [await marked.boundingBox(), await page.locator('.docs nav ul').boundingBox()]; assert.ok(a.y >= l.y - 1 && a.y + a.height <= l.y + l.height + 1, 'the marked link is in view');
+        }
+      }),
+      t.test('the ball in the export post', async () => {
+        const page = await open('/blog/how-we-made-exports-faster-than-remotion/'), ball = page.locator('.ball-stage i'), before = await ball.boundingBox(), stage = await page.locator('.ball-stage').boundingBox();
+        await page.getByLabel('Frame number').fill('60'); assert.equal(await page.locator('.ball-stage output').textContent(), 'frame 60\nx = 500'); const after = await ball.boundingBox(); assert.ok(after.x > before.x && after.x + after.width <= stage.x + stage.width + 1);
       }),
       t.test('the video and the reel', async () => {
         const page = await open(); await page.locator('[data-chapter="66"]').click(); await page.waitForFunction(() => document.querySelector('[data-video]').currentTime > 66); assert.equal(await page.locator('[data-chapter="66"]').getAttribute('aria-current'), 'true'); assert.equal(await page.locator('.reel.is-on').count(), 1);
