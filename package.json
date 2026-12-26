@@ -1,10 +1,10 @@
 {
-  "name": "film-editor", "version": "0.1.0", "private": true, "license": "MIT", "type": "module",
+  "name": "film-editor", "version": "0.1.0", "private": true, "license": "MIT", "type": "module", "homepage": "https://avei-six.vercel.app",
   "description": "Make and change short films with your own agent, on your own computer",
   "bin": { "film-editor": "film-editor.mjs" },
   "engines": { "node": ">=22" },
   "files": ["SKILL.md", "film-editor.mjs", "server.mjs", "tsconfig.film.json", "app", "edit", "server", "vendor", "presets", "skills"],
-  "scripts": { "dev": "node --watch server.mjs", "start": "node film-editor.mjs open", "build": "node tools/build-app.mjs", "test": "node --test --test-concurrency=4 --test-reporter=spec \"test/*.test.mjs\"" },
+  "scripts": { "dev": "node --watch server.mjs", "start": "node film-editor.mjs open", "build": "node tools/build-app.mjs", "site": "node tools/build-site.mjs", "site:dev": "node tools/build-site.mjs --serve", "test": "node --test --test-concurrency=4 --test-reporter=spec \"test/*.test.mjs\"" },
   "dependencies": {
     "@remotion/bundler": "4.0.550", "@remotion/google-fonts": "4.0.550", "@remotion/player": "4.0.550", "@remotion/renderer": "4.0.550", "remotion": "4.0.550",
     "esbuild": "0.28.1", "playwright-core": "1.66.0", "react": "19.3.1", "react-dom": "19.3.1"

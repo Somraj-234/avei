@@ -7,6 +7,7 @@
   <link rel="icon" type="image/png" href="/icon.png">
   <script>/* before the first paint, so the page never flashes in the wrong theme */
     document.documentElement.dataset.theme = localStorage.getItem('theme') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    if (parent !== window) parent.postMessage('film-editor', '*');   // tells our website that it may show us
   </script>
   <link rel="preload" as="font" type="font/woff" href="/fonts-ui/OpenRunde-Regular.woff" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/fonts-ui/OpenRunde-Medium.woff2" crossorigin>

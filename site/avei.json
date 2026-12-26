@@ -1,0 +1,180 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://avei-six.vercel.app/#app",
+      "name": "AVEI",
+      "alternateName": [
+        "Agentic Video Editor Interface",
+        "Film editor"
+      ],
+      "description": "AVEI is a free, open-source video editor for Claude Code and Codex. Your agent writes the film as code, you click what to change, and export an MP4.",
+      "url": "https://avei-six.vercel.app/",
+      "image": "https://avei-six.vercel.app/og.png",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Windows, macOS, Linux",
+      "softwareRequirements": "Node.js 22 or newer, ffmpeg, Google Chrome or Microsoft Edge",
+      "license": "https://opensource.org/license/mit",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": 0,
+        "priceCurrency": "USD"
+      },
+      "sameAs": [
+        "https://github.com/Somraj-234/avei"
+      ],
+      "featureList": [
+        "Change text, colour, size, font and animation by clicking the film",
+        "Pin notes to exact moments and send them to Claude Code or Codex",
+        "Export only the seconds that changed",
+        "Make a video guide of a website from a link",
+        "Make sound effects from a description",
+        "Runs on your own computer without an account"
+      ]
+    },
+    {
+      "@type": "VideoObject",
+      "name": "Guide to AVEI",
+      "description": "Every feature of the AVEI film editor, shown in the real editor.",
+      "thumbnailUrl": "https://avei-six.vercel.app/media/demo.webp",
+      "contentUrl": "https://avei-six.vercel.app/media/demo.mp4",
+      "uploadDate": "2026-12-25T00:00:00Z",
+      "duration": "PT2M20S",
+      "hasPart": [
+        {
+          "@type": "Clip",
+          "name": "Install it as a skill",
+          "startOffset": 6,
+          "endOffset": 12,
+          "url": "https://avei-six.vercel.app/#demo"
+        },
+        {
+          "@type": "Clip",
+          "name": "Start from a preset",
+          "startOffset": 12,
+          "endOffset": 20,
+          "url": "https://avei-six.vercel.app/#demo"
+        },
+        {
+          "@type": "Clip",
+          "name": "Click a text to change it",
+          "startOffset": 20,
+          "endOffset": 32,
+          "url": "https://avei-six.vercel.app/#demo"
+        },
+        {
+          "@type": "Clip",
+          "name": "Set the background",
+          "startOffset": 32,
+          "endOffset": 42,
+          "url": "https://avei-six.vercel.app/#demo"
+        },
+        {
+          "@type": "Clip",
+          "name": "Move a scene",
+          "startOffset": 42,
+          "endOffset": 54,
+          "url": "https://avei-six.vercel.app/#demo"
+        },
+        {
+          "@type": "Clip",
+          "name": "Music and sound effects",
+          "startOffset": 54,
+          "endOffset": 66,
+          "url": "https://avei-six.vercel.app/#demo"
+        },
+        {
+          "@type": "Clip",
+          "name": "Pin notes to moments",
+          "startOffset": 66,
+          "endOffset": 80,
+          "url": "https://avei-six.vercel.app/#demo"
+        },
+        {
+          "@type": "Clip",
+          "name": "Send them to the agent",
+          "startOffset": 80,
+          "endOffset": 94,
+          "url": "https://avei-six.vercel.app/#demo"
+        },
+        {
+          "@type": "Clip",
+          "name": "Collect ideas on the board",
+          "startOffset": 94,
+          "endOffset": 128,
+          "url": "https://avei-six.vercel.app/#demo"
+        },
+        {
+          "@type": "Clip",
+          "name": "Export the film",
+          "startOffset": 128,
+          "endOffset": 140,
+          "url": "https://avei-six.vercel.app/#demo"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is AVEI?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "AVEI (Agentic Video Editor Interface) is a free, open-source video editor that you share with an AI agent. The agent writes the film as Remotion code. You watch it, change text, colour, sound and scenes yourself, and pin notes to exact moments for the agent to work on."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which agents does it work with?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Claude Code and Codex. The editor finds the one you have installed and signed in to. If you have both, choose one in Settings."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The code is under the MIT licence. It is built with Remotion, which is free for individuals, non-profit organisations and companies with up to 3 employees; larger companies need a Remotion licence. Your agent uses your own plan."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need an account?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. There is nothing to sign up for. The editor runs on your own computer at localhost:4600."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are my films uploaded?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The films and the editor stay on your computer. Only what you ask your agent goes to its provider, together with a picture of the thing you chose. ElevenLabs is contacted only if you add your own key and confirm the cost."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use it without an AI agent?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Wording, colours, size, fonts, text animation, background, volume, timing, scene order and export all work without one."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it work on macOS and Linux?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is written for Windows, macOS and Linux, but it has only been tested on Windows 11 so far."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+# AVEI
+
+> AVEI is a free, open-source video editor for Claude Code and Codex. Your agent writes the film as code, you click what to change, and export an MP4.
+
+AVEI stands for Agentic Video Editor Interface. It runs on the user's own computer, needs no account, and uploads nothing. Films are Remotion (React) code. The code is MIT; Remotion itself is free for individuals and companies of up to 3 people.
+
+## Docs
+
+- [Quick start](https://avei-six.vercel.app/docs/#start)
+- [What you need](https://avei-six.vercel.app/docs/#needs)
+- [Use it from your agent](https://avei-six.vercel.app/docs/#agent)
+- [Your first film](https://avei-six.vercel.app/docs/#first-film)
+- [Presets](https://avei-six.vercel.app/docs/#presets)
+- [Edit by hand](https://avei-six.vercel.app/docs/#editing)
+- [Notes and chat](https://avei-six.vercel.app/docs/#notes)
+- [Video guide from a link](https://avei-six.vercel.app/docs/#guide)
+- [Export](https://avei-six.vercel.app/docs/#export)
+- [Commands](https://avei-six.vercel.app/docs/#commands)
+- [Where things are kept](https://avei-six.vercel.app/docs/#files)
+- [If something goes wrong](https://avei-six.vercel.app/docs/#trouble)
+- [Questions](https://avei-six.vercel.app/docs/#questions)
+- [Instructions for agents](https://avei-six.vercel.app/agents.md)
+- [Facts as JSON](https://avei-six.vercel.app/avei.json)
+- [README](https://raw.githubusercontent.com/Somraj-234/avei/main/README.md)
+- [SKILL.md](https://raw.githubusercontent.com/Somraj-234/avei/main/SKILL.md)
+
+## Blog
+
+- [Why changing one word should not cost you a full export](https://avei-six.vercel.app/blog/only-the-changed-seconds/): How AVEI keeps a film in one-second pieces, so an 87-second film with one changed text exports in 18.1 s instead of 103.3 s.
+- [Paste a link, get a video guide you can still edit](https://avei-six.vercel.app/blog/film-a-website-from-a-link/): AVEI turns any website, also one on localhost, into a short guide film with one editable scene for each step.
+
+## Questions
+
+### What is AVEI?
+
+AVEI (Agentic Video Editor Interface) is a free, open-source video editor that you share with an AI agent. The agent writes the film as Remotion code. You watch it, change text, colour, sound and scenes yourself, and pin notes to exact moments for the agent to work on.
+
+### Which agents does it work with?
+
+Claude Code and Codex. The editor finds the one you have installed and signed in to. If you have both, choose one in Settings.
+
+### Is it free?
+
+Yes. The code is under the MIT licence. It is built with Remotion, which is free for individuals, non-profit organisations and companies with up to 3 employees; larger companies need a Remotion licence. Your agent uses your own plan.
+
+### Do I need an account?
+
+No. There is nothing to sign up for. The editor runs on your own computer at localhost:4600.
+
+### Are my films uploaded?
+
+No. The films and the editor stay on your computer. Only what you ask your agent goes to its provider, together with a picture of the thing you chose. ElevenLabs is contacted only if you add your own key and confirm the cost.
+
+### Can I use it without an AI agent?
+
+Yes. Wording, colours, size, fonts, text animation, background, volume, timing, scene order and export all work without one.
+
+### Does it work on macOS and Linux?
+
+It is written for Windows, macOS and Linux, but it has only been tested on Windows 11 so far.

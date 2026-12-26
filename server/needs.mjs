@@ -49,8 +49,8 @@ export const installParts = async () => { if (!canInstall()) throw new Error('Th
 /** Other websites open in the browser must not be able to read or change anything. */
 export const allowed = (req, port) => { const own = [`localhost:${port}`, `127.0.0.1:${port}`]; return own.includes(req.headers.host) && (!req.headers.origin || own.includes(req.headers.origin.replace('http://', ''))); };
 const SITE = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).homepage;
-/** only our own website may show the editor inside its page */
-export const FRAME = { 'content-security-policy': `frame-ancestors 'self'${SITE ? ` ${new URL(SITE).origin}` : ''}` };
+/** only our own website may show the editor inside its page; 4610 is that website on this computer (npm run site:dev) */
+export const FRAME = { 'content-security-policy': `frame-ancestors 'self' http://localhost:4610${SITE ? ` ${new URL(SITE).origin}` : ''}` };
 /** is an editor already answering on this port? */
 export const running = (port) => fetch(`http://localhost:${port}/api/hello`, { signal: AbortSignal.timeout(1500) }).then((r) => r.json()).then((r) => r.app === 'film-editor', () => false);
 export const pidOnPort = (port) => Number(execFileSync('powershell', ['-NoProfile', '-Command', `Get-NetTCPConnection -LocalPort ${port} -State Listen | ForEach-Object { Get-CimInstance Win32_Process -Filter "ProcessId=$($_.OwningProcess)" } | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -match '(server|film-editor)\\.mjs' } | ForEach-Object { $_.ProcessId }`], { windowsHide: true }).toString().trim());

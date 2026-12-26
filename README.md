@@ -36,7 +36,7 @@ It is one editor with four ways in. All of them use the same films.
 | **Skill for your agent** | Asking for a film in plain words | Put this folder in your agent's skills folder, then say "make me a 20 second launch film" |
 | **Command** | Terminal, scripts, other agents | `node film-editor.mjs help` |
 | **Desktop app** | People who do not use a terminal | Build an installer with `node tools/build-app.mjs` |
-| **Website** | Opening it from your own web page | `site/index.html` shows the editor that runs on the visitor's own computer |
+| **Website** | Opening it from your own web page | The site in `site` shows the editor that runs on the visitor's own computer |
 
 ### The video crew skills
 
@@ -110,10 +110,15 @@ The installers are not signed, so Windows and macOS show a warning. The macOS an
 
 ### As a website
 
-`site/index.html` is one static page. It looks for the editor on the visitor's own computer and shows it inside the page. The site cannot read the films and stores nothing. Before you host it:
+The website (landing page, docs and blog) is plain HTML in `site`, made from the React files in `web`. Its **Open the editor** button leads to `/editor/`, which looks for the editor on the visitor's own computer and shows it there. The site cannot read the films and stores only the choice of light or dark.
 
-1. Fill in `REPO` in `site/index.html`.
-2. Add the address of your site as `"homepage"` in `package.json`. The editor lets only that site show it.
+```sh
+npm run site:dev                       # builds it and shows it at http://localhost:4610
+npm run site                           # only builds it; commit what changed in site/
+node tools/build-site.mjs --og         # also draws the sharing picture again
+```
+
+If you host it at another address, change `SITE` in `web/parts.tsx` and `"homepage"` in `package.json`. The editor lets only that site show it.
 
 ## Complete setup
 
@@ -236,6 +241,8 @@ Choose **New film**, then **Video guide**, and paste a link: a public site, or y
 - Without an agent you get a simple tour along the page's headings.
 - It films pictures of the real page, not a live recording, so videos and animations on the site stand still. Pages that check for robots, and parts inside an iframe, cannot be used.
 
+The way it films, a real page with a drawn hand and a sound timed to each action, is inspired by [cue-sheet](https://github.com/moguzbulbul/cue-sheet) by moguzbulbul. The skill itself is included in [`sound-engineer`](skills/sound-engineer/tools/cue-sheet).
+
 ## How fast it is
 
 Films here are [Remotion](https://www.remotion.dev) films, and the editor uses Remotion for the preview and the sound. Only the drawing of the exported picture is our own. These are times for the whole export, from the start of the program to the finished 1920 × 1080 MP4:
@@ -306,7 +313,8 @@ Built with React, [Remotion](https://remotion.dev), esbuild and plain Node (`nod
 | `edit` | What a film uses so its texts, sounds and scenes can be changed |
 | `presets` | The presets and the kit they share. `node presets/make-previews.mjs` makes their previews again |
 | `skills` | The video crew skills |
-| `tools` | Installers, the benchmark, and `make-sounds.mjs`, which makes all music and sound effects |
+| `web`, `site` | The website: its source, and the built pages |
+| `tools` | Installers, the website build, the benchmark, and `make-sounds.mjs`, which makes all music and sound effects |
 | `test` | The tests, with their own small film |
 
 The sound test needs Earshot. No test spends ElevenLabs credits.
