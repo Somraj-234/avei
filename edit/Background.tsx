@@ -1,4 +1,4 @@
-/* The film's background, as chosen in the film editor. Everything is worked out from the frame, so preview and render are the same. */
+/* The film's background, as chosen in AVEI. Everything is worked out from the frame, so preview and render are the same. */
 import React from 'react';
 import { Img, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { type Backdrop, backgrounds } from './index';

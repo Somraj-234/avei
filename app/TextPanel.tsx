@@ -64,8 +64,8 @@ export const TextPanel: React.FC<{ info: TextInfo; edits: Edits; outside: boolea
         {lock !== 'logo' && <AnimPanel anims={e.anims ?? []} pieces={!fixed && !lock} findStart={findStart} onPlay={onPlay} onChange={(anims, tag) => setProblem(change(withEdit(edits, key, { anims }), `${key}/${tag}`) ?? '')} />}
         {edits.texts[key] && <ButtonGroup buttons={[{ label: 'Reset this text', onClick: () => setProblem(change(withEdit(edits, key, null), `${key}/reset`) ?? '') }]} />}
     </Dial>
-    {outside && <p className="error" role="status">This text now runs past the edge of the film.</p>}
+    {outside && <p className="error" role="status">This text now runs past the edge of the video.</p>}
     {lock === 'box' && <p className="empty">{LOCKS.box}</p>}
-    <p className="empty">Changes this text everywhere the film shows it.</p>
+    <p className="empty">Changes this text everywhere the video shows it.</p>
   </>;
 };

@@ -27,29 +27,29 @@ const START = (inside) => `#!/bin/sh
 here="${inside}"; to="$HOME/.film-editor/app"
 if ! cmp -s "$here/app/package.json" "$to/package.json"; then rm -rf "$to/app" "$to/server" "$to/edit" "$to/presets" "$to/vendor"; mkdir -p "$to"; cp -R "$here/app/." "$to/"; fi
 export PATH="$here/node/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$PATH"
-exec "$here/node/bin/node" "$to/film-editor.mjs" open --stay
+exec "$here/node/bin/node" "$to/avei.mjs" open --stay
 `;
 let out;
 if (win) {
   const nsis = process.env.MAKENSIS ?? ['ProgramFiles(x86)', 'ProgramFiles'].map((k) => path.join(process.env[k] ?? '', 'NSIS/makensis.exe')).find((f) => fs.existsSync(f)) ?? 'makensis';
   try { run(nsis, ['/VERSION']); } catch { console.error('The Windows installer needs NSIS. Install it with: winget install NSIS.NSIS'); process.exit(1); }
-  out = path.join(DIST, `Film-editor-${version}-setup.exe`);
-  run(nsis, ['/V2', `/DOUT=${path.join(STAGE, 'Film editor.exe')}`, path.join(import.meta.dirname, 'launcher.nsi')]);
+  out = path.join(DIST, `AVEI-${version}-setup.exe`);
+  run(nsis, ['/V2', `/DOUT=${path.join(STAGE, 'AVEI.exe')}`, path.join(import.meta.dirname, 'launcher.nsi')]);
   run(nsis, ['/V2', `/DOUT=${out}`, `/DSTAGE=${STAGE}`, `/DVERSION=${version}`, path.join(import.meta.dirname, 'installer.nsi')]);
 } else if (mac) {
-  const bundle = path.join(STAGE, 'dmg/Film editor.app/Contents'), icons = path.join(STAGE, 'icon.iconset'); out = path.join(DIST, `Film-editor-${version}-${process.arch}.dmg`);
+  const bundle = path.join(STAGE, 'dmg/AVEI.app/Contents'), icons = path.join(STAGE, 'icon.iconset'); out = path.join(DIST, `AVEI-${version}-${process.arch}.dmg`);
   fs.mkdirSync(path.join(bundle, 'MacOS'), { recursive: true }); fs.mkdirSync(path.join(bundle, 'Resources')); fs.mkdirSync(icons);
   for (const part of ['app', 'node']) fs.renameSync(path.join(STAGE, part), path.join(bundle, 'Resources', part));
   for (const s of [16, 32, 128, 256, 512]) for (const [k, n] of [[1, ''], [2, '@2x']]) run('sips', ['-z', String(s * k), String(s * k), path.join(import.meta.dirname, 'icon.png'), '--out', path.join(icons, `icon_${s}x${s}${n}.png`)]);
   run('iconutil', ['-c', 'icns', icons, '-o', path.join(bundle, 'Resources/icon.icns')]);
-  fs.writeFileSync(path.join(bundle, 'MacOS/film-editor'), START('$(cd "$(dirname "$0")/../Resources" && pwd)'), { mode: 0o755 });
-  fs.writeFileSync(path.join(bundle, 'Info.plist'), `<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>CFBundleName</key><string>Film editor</string><key>CFBundleIdentifier</key><string>org.film-editor.app</string><key>CFBundleVersion</key><string>${version}</string><key>CFBundleShortVersionString</key><string>${version}</string><key>CFBundlePackageType</key><string>APPL</string><key>CFBundleExecutable</key><string>film-editor</string><key>CFBundleIconFile</key><string>icon</string><key>LSUIElement</key><true/></dict></plist>`);
+  fs.writeFileSync(path.join(bundle, 'MacOS/avei'), START('$(cd "$(dirname "$0")/../Resources" && pwd)'), { mode: 0o755 });
+  fs.writeFileSync(path.join(bundle, 'Info.plist'), `<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>CFBundleName</key><string>AVEI</string><key>CFBundleIdentifier</key><string>org.film-editor.app</string><key>CFBundleVersion</key><string>${version}</string><key>CFBundleShortVersionString</key><string>${version}</string><key>CFBundlePackageType</key><string>APPL</string><key>CFBundleExecutable</key><string>avei</string><key>CFBundleIconFile</key><string>icon</string><key>LSUIElement</key><true/></dict></plist>`);
   run('codesign', ['--force', '--deep', '--sign', process.env.MAC_SIGN ?? '-', path.dirname(bundle)]); fs.symlinkSync('/Applications', path.join(STAGE, 'dmg/Applications')); fs.rmSync(out, { force: true });
-  run('hdiutil', ['create', '-volname', 'Film editor', '-srcfolder', path.join(STAGE, 'dmg'), '-format', 'UDZO', out]);
+  run('hdiutil', ['create', '-volname', 'AVEI', '-srcfolder', path.join(STAGE, 'dmg'), '-format', 'UDZO', out]);
 } else {
-  out = path.join(DIST, `Film-editor-${version}-x86_64.AppImage`);
-  fs.writeFileSync(path.join(STAGE, 'AppRun'), START('$(dirname "$(readlink -f "$0")")'), { mode: 0o755 }); fs.copyFileSync(path.join(import.meta.dirname, 'icon.png'), path.join(STAGE, 'film-editor.png'));
-  fs.writeFileSync(path.join(STAGE, 'film-editor.desktop'), '[Desktop Entry]\nType=Application\nName=Film editor\nExec=AppRun\nIcon=film-editor\nCategories=AudioVideo;\n');
+  out = path.join(DIST, `AVEI-${version}-x86_64.AppImage`);
+  fs.writeFileSync(path.join(STAGE, 'AppRun'), START('$(dirname "$(readlink -f "$0")")'), { mode: 0o755 }); fs.copyFileSync(path.join(import.meta.dirname, 'icon.png'), path.join(STAGE, 'avei.png'));
+  fs.writeFileSync(path.join(STAGE, 'avei.desktop'), '[Desktop Entry]\nType=Application\nName=AVEI\nExec=AppRun\nIcon=avei\nCategories=AudioVideo;\n');
   run(process.env.APPIMAGETOOL ?? 'appimagetool', [STAGE, out], { env: { ...process.env, ARCH: 'x86_64' } });
 }
 fs.rmSync(STAGE, { recursive: true, force: true }); console.log(`${out} ${(fs.statSync(out).size / 1e6).toFixed(0)} MB`);

@@ -1,15 +1,15 @@
 # AVEI
 
-> AVEI is a free, open-source video editor for Claude Code and Codex. Your agent writes the film as code, you click what to change, and export an MP4.
+> AVEI is a free, open-source, local AI video editor for Claude Code and Codex. Your agent writes a Remotion video, you edit it visually and export an MP4.
 
-AVEI stands for Agentic Video Editor Interface. It runs on the user's own computer, needs no account, and uploads nothing. Films are Remotion (React) code. The code is MIT; Remotion itself is free for individuals and companies of up to 3 people.
+AVEI stands for Agentic video editor interface. The short name is always written AVEI. It runs on the user's own computer, needs no account, and uploads nothing. Videos are Remotion (React) code. The code is MIT; Remotion itself is free for individuals, non-profit organisations and companies with up to 3 employees.
 
 ## Docs
 
 - [Quick start](https://www.avei.space/docs/#start)
 - [What you need](https://www.avei.space/docs/#needs)
 - [Use it from your agent](https://www.avei.space/docs/#agent)
-- [Your first film](https://www.avei.space/docs/#first-film)
+- [Your first video](https://www.avei.space/docs/#first-film)
 - [Presets and templates](https://www.avei.space/docs/#presets)
 - [Edit by hand](https://www.avei.space/docs/#editing)
 - [Notes and chat](https://www.avei.space/docs/#notes)
@@ -18,43 +18,54 @@ AVEI stands for Agentic Video Editor Interface. It runs on the user's own comput
 - [Commands](https://www.avei.space/docs/#commands)
 - [Where things are kept](https://www.avei.space/docs/#files)
 - [If something goes wrong](https://www.avei.space/docs/#trouble)
-- [Questions](https://www.avei.space/docs/#questions)
 - [Instructions for agents](https://www.avei.space/agents.md)
-- [Facts as JSON](https://www.avei.space/avei.json)
+- [Facts as JSON-LD](https://www.avei.space/avei.jsonld)
 - [README](https://raw.githubusercontent.com/Somraj-234/avei/main/README.md)
 - [SKILL.md](https://raw.githubusercontent.com/Somraj-234/avei/main/SKILL.md)
 
 ## Blog
 
-- [How we made film exports faster than Remotion](https://www.avei.space/blog/how-we-made-exports-faster-than-remotion/): How code becomes a video, where the time goes, and how AVEI exports an 87-second film in 66.6 s instead of 103.3 s, or 18.1 s after one text change. With all measurements.
-- [Paste a link, get a video guide you can still edit](https://www.avei.space/blog/film-a-website-from-a-link/): AVEI turns any website, also one on localhost, into a short guide film with one editable scene for each step.
+- [How we made video exports faster than Remotion](https://www.avei.space/blog/how-we-made-exports-faster-than-remotion/): How code becomes a video, where the time goes, and how AVEI exports an 87-second video in 66.6 s instead of 103.3 s, or 18.1 s after one text change. With all measurements.
+- [Paste a link, get a video guide you can still edit](https://www.avei.space/blog/film-a-website-from-a-link/): AVEI turns any website, also one on localhost, into a short guide video with one editable scene for each step.
 
 ## Questions
 
 ### What is AVEI?
 
-AVEI (Agentic Video Editor Interface) is a free, open-source video editor that you share with an AI agent. The agent writes the film as Remotion code. You watch it, change text, colour, sound and scenes yourself, and pin notes to exact moments for the agent to work on.
+AVEI (Agentic video editor interface) is a free, open-source video editor that you share with an AI agent. The agent writes the video as [Remotion](https://www.remotion.dev) code. You watch it, change text, colour, sound and scenes yourself, and pin notes to exact moments for the agent to work on.
 
-### Which agents does it work with?
+### Which AI agents does AVEI work with?
 
-Claude Code and Codex. The editor finds the one you have installed and signed in to. If you have both, choose one in Settings.
+[Claude Code](https://code.claude.com/docs) and [Codex](https://developers.openai.com/codex). AVEI finds the one you have installed and signed in to. If you have both, choose one in Settings.
 
-### Is it free?
+### Can I edit a video that my agent made?
 
-Yes. The code is under the MIT licence. It is built with Remotion, which is free for individuals, non-profit organisations and companies with up to 3 employees; larger companies need a Remotion licence. Your agent uses your own plan.
+Yes, if it was made in AVEI. Click a text, colour, sound or scene in the video and change it, and the video’s files are updated. Your agent works on the same files, so you can take turns. A project made somewhere else does not open in AVEI by itself.
+
+### Can AVEI cut camera footage?
+
+It is not made for that. AVEI makes motion graphics: launch videos, explainers, teasers and website guides.
+
+### Is AVEI free?
+
+Yes. The code is under the [MIT licence](https://opensource.org/license/mit). It is built with Remotion, which is [free for individuals, non-profit organisations and companies with up to 3 employees](https://www.remotion.dev/docs/license); larger companies need a Remotion licence. Your agent uses your own plan.
 
 ### Do I need an account?
 
-No. There is nothing to sign up for. The editor runs on your own computer at localhost:4600.
+Not for AVEI. There is nothing to sign up for, and it runs on your own computer. Claude Code or Codex needs its own sign-in.
 
-### Are my films uploaded?
+### Are my videos uploaded?
 
-No. The films and the editor stay on your computer. Only what you ask your agent goes to its provider, together with a picture of the thing you chose. ElevenLabs is contacted only if you add your own key and confirm the cost.
+No. The videos and the editor stay on your computer. Only what you ask your agent goes to its provider, together with a picture of the thing you chose. [ElevenLabs](https://elevenlabs.io) is contacted only if you add your own key and confirm the cost.
 
-### Can I use it without an AI agent?
+### Can I use AVEI without an AI agent?
 
 Yes. Wording, colours, size, fonts, text animation, background, volume, timing, scene order and export all work without one.
 
-### Does it work on macOS and Linux?
+### Can I use video skills made by other people?
+
+Yes. Choose New video, then Add a template, and paste a GitHub link. Your agent follows that skill in every video you start from it. A skill tells your agent what to do, so add only skills from people you trust.
+
+### Does AVEI work on macOS and Linux?
 
 It is written for Windows, macOS and Linux, but it has only been tested on Windows 11 so far.

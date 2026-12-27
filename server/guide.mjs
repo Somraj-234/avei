@@ -94,7 +94,7 @@ export const guiding = () => job?.state === 'working';
 export const guideState = () => ({ job, signIn: Boolean(door) });
 export const stopGuide = () => { stop?.(); return guideState(); };
 
-const RULES = (show, save) => `You plan a short video guide of a website. A film is made from your steps: a hand presses things, a camera moves in, and one caption stands under the page. You see the page as pictures and as a list of what is on it. You cannot open the site yourself.
+const RULES = (show, save) => `You plan a short video guide of a website. A video is made from your steps: a hand presses things, a camera moves in, and one caption stands under the page. You see the page as pictures and as a list of what is on it. You cannot open the site yourself.
 
 Answer with JSON only, no other words:
 {"title": "How Tidy works", "steps": [{"do": "show", "on": 4, "say": "See your whole week", "more": "Every task has a place on a day."}], "done": false}
@@ -103,9 +103,9 @@ do is one of:
 - "show": the camera moves to the thing and marks it. "on" may be left out for the whole page.
 - "press": the hand clicks it. This must be the last step of an answer; you then see the new page.
 - "type": the hand clicks a field and writes "text" (up to 40 letters, realistic). For a list, "text" is one of its options. Add "enter": true to press Enter afterwards; then it must be the last step.
-- "close": clicks something away that hides the page, such as a cookie notice. Not in the film, needs no caption. Choose the option that shares least.
+- "close": clicks something away that hides the page, such as a cookie notice. Not in the video, needs no caption. Choose the option that shares least.
 "on" is a number from the list. Things further down the page are scrolled to by themselves.
-If the last step turned out badly, such as an error on the page, add "drop": true to your next answer: it leaves the film.
+If the last step turned out badly, such as an error on the page, add "drop": true to your next answer: it leaves the video.
 
 A good guide:
 - Tells one story from start to end, as someone who shows a friend how to use this: what it is, the main things you do with it one after another, and the result. 7 to ${MOST - 2} steps in all.
@@ -221,7 +221,7 @@ const make = async ({ url, show, save, me, onStop }) => {
       for (let turn = 0; turn < MOST + 4 && tour.steps.length < MOST && !out; turn++) {
         step(tour.steps.length ? `Step ${tour.steps.length + 1}: choosing what to show next` : 'Looking at the site');
         const { pictures, list } = await look(), left = MOST - tour.steps.length;
-        const prompt = [turn ? '' : RULES(show, save), told, `The page now: ${await page.title()} (${new URL(page.url()).pathname})\nLook at these pictures of it first, from top to bottom: ${pictures.join(', ')}. A picture is ${W}x${H}.\nWhat is on it:\n${list.map(line).join('\n')}`, `The film has ${tour.steps.length} steps now; ${left} more fit.${left < 4 ? ' Bring it to an end.' : ''} Answer with JSON only.`].filter(Boolean).join('\n\n');
+        const prompt = [turn ? '' : RULES(show, save), told, `The page now: ${await page.title()} (${new URL(page.url()).pathname})\nLook at these pictures of it first, from top to bottom: ${pictures.join(', ')}. A picture is ${W}x${H}.\nWhat is on it:\n${list.map(line).join('\n')}`, `The video has ${tour.steps.length} steps now; ${left} more fit.${left < 4 ? ' Bring it to an end.' : ''} Answer with JSON only.`].filter(Boolean).join('\n\n');
         let p = plan(await ask(prompt), list); p ??= plan(await ask('That was not readable. Answer again, with the JSON object only.'), list); if (!p) throw new Error('Your agent gave no readable plan. Try again.');
         if (p.problem) { if (tour.steps.length < 3) throw new Error(p.problem); break; }
         if (p.drop) tour.steps.pop();
@@ -229,16 +229,16 @@ const make = async ({ url, show, save, me, onStop }) => {
         const notes = [];
         for (const s of p.steps.slice(0, left)) {
           step(s.do === 'close' ? 'Clearing the page' : `Step ${tour.steps.length + 1}: ${s.say}`); const no = await act(s).catch((e) => { if (stopped) throw new Error('stopped'); return `It did not work: ${e.message.split('\n')[0]}`; });
-          notes.push(no ? `"${s.say || s.on.name}" is not in the film. ${no}` : `"${s.say || s.on.name}" is done.${held && s.do !== 'show' ? ` ${held} If the page shows an error now, take the step back.` : ''}`); if (no) { console.error(notes.at(-1)); break; }
+          notes.push(no ? `"${s.say || s.on.name}" is not in the video. ${no}` : `"${s.say || s.on.name}" is done.${held && s.do !== 'show' ? ` ${held} If the page shows an error now, take the step back.` : ''}`); if (no) { console.error(notes.at(-1)); break; }
         }
-        told = `What happened: ${notes.join(' ') || 'nothing, no step could be used.'}`; out = p.done && !/not in the film/.test(told);
+        told = `What happened: ${notes.join(' ') || 'nothing, no step could be used.'}`; out = p.done && !/not in the video/.test(told);
       }
     } else {   // without an agent: a tour along the headings, with the site's own words
       const { list } = await look(), heads = list.filter((n, i) => n.kind === 'heading' && list.findIndex((m) => m.kind === 'heading' && m.name === n.name) === i).slice(0, 7);
       for (const on of heads) { step(`Step ${tour.steps.length + 1}: ${on.name}`); await act({ do: 'show', on, say: on.name.slice(0, 60), more: '' }); }
     }
     if (tour.steps.length < 2) throw new Error('There was not enough on this page to make a guide. Try another page of the site, or say what to show.');
-    tour.title ||= words((await page.title()).split(/ [|–—·-] /)[0], 60) || bare(site); step('Making the film'); await browser.close();
+    tour.title ||= words((await page.title()).split(/ [|–—·-] /)[0], 60) || bare(site); step('Making the video'); await browser.close();
     if (stopped) throw new Error('stopped');
     const { name } = newFilm({ title: tour.title, preset: 'guide' }, (to) => {
       const used = new Set(tour.steps.flatMap((s) => [...s.strip, s.still, s.hover, ...(s.shots ?? []), s.enter])); fs.mkdirSync(path.join(to, 'public/tour'), { recursive: true });

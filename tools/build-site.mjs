@@ -17,7 +17,7 @@ export const makeSite = async () => {
   const css = (await bundle({ entryPoints: [path.join(WEB, 'site.css')], minify: true, external: ['/fonts/*'] })).trim(), js = await bundle({ entryPoints: [path.join(WEB, 'site.js')], minify: true, format: 'esm' });
   return { ...(await load('pages.tsx')).files(css, `/site.js?v=${createHash('sha256').update(js).digest('hex').slice(0, 8)}`), 'site.js': js };
 };
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.mp4': 'video/mp4', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2', '.xml': 'application/xml' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.jsonld': 'application/ld+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.mp4': 'video/mp4', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2', '.xml': 'application/xml' };
 /** a small stand-in for the web host, on this computer only */
 export const serve = (port) => new Promise((ready) => {
   const server = http.createServer((req, res) => {

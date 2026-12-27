@@ -64,7 +64,7 @@ try {
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Redo' }).click();
   await settled(); await page.reload(); await page.waitForSelector('.scene'); await page.waitForTimeout(1000); await again();
   assert.equal(await dial('Size').getAttribute('aria-valuenow'), '48'); assert.equal((await shown())[0], 'A plain design.');
-  await open('Position'); await setDial('Left / right', 1500); await setDial('Size', 96); await page.getByRole('textbox', { name: 'Wording' }).fill('A plain design that is far too long for this place in the film'); await settled();
+  await open('Position'); await setDial('Left / right', 1500); await setDial('Size', 96); await page.getByRole('textbox', { name: 'Wording' }).fill('A plain design that is far too long for this place in the video'); await settled();
   await page.waitForSelector('.panel .error[role=status]');   // warns that it leaves the frame
   await page.getByRole('button', { name: 'Reset this text' }).click(); await settled(); assert.deepEqual(texts(), {});
   // sliders: the arrow keys turn the dial and not the film, and one drag is one undo step; the font list and a see-through colour are saved
@@ -95,7 +95,7 @@ try {
   await choose('Fit', 'Repeat'); await choose('Movement', 'Drift'); assert.equal(saw()['scene:Prompt'].move, 'drift');
   await page.getByRole('button', { name: 'Undo' }).click(); await settled(); assert.equal(saw()['scene:Prompt'].move, undefined);
   await page.getByRole('button', { name: /^Remove this scene/ }).click(); await settled(); assert.deepEqual(Object.keys(saw()), ['film']);
-  await page.getByRole('radio', { name: 'Film' }).click(); await page.getByRole('button', { name: 'Reset the background' }).click(); await settled(); assert.deepEqual(saw(), {});
+  await page.getByRole('radio', { name: 'Video' }).click(); await page.getByRole('button', { name: 'Reset the background' }).click(); await settled(); assert.deepEqual(saw(), {});
   const bad = async (b) => (await fetch(`${url}/api/edits`, { method: 'PUT', body: JSON.stringify({ texts: {}, backgrounds: { film: b } }) })).status;
   assert.deepEqual(await Promise.all([bad({ image: '../notes.json' }), bad({ color: 'url(x)' }), bad({ size: 99 }), bad({ nope: 1 })]), [400, 400, 400, 400]);
 

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { provider } from './needs.mjs';
 
 const file = (f) => path.basename(String(f ?? ''));
-const DOING = { Edit: (i) => `Changing ${file(i.file_path)}`, Write: (i) => `Writing ${file(i.file_path)}`, Read: (i) => `Looking at ${file(i.file_path)}`, Grep: () => 'Searching the film', Glob: () => 'Searching the film', Bash: (i) => i.description ?? 'Running a command', PowerShell: (i) => i.description ?? 'Running a command', WebFetch: () => 'Reading a website', WebSearch: () => 'Searching the web' };
+const DOING = { Edit: (i) => `Changing ${file(i.file_path)}`, Write: (i) => `Writing ${file(i.file_path)}`, Read: (i) => `Looking at ${file(i.file_path)}`, Grep: () => 'Searching the video', Glob: () => 'Searching the video', Bash: (i) => i.description ?? 'Running a command', PowerShell: (i) => i.description ?? 'Running a command', WebFetch: () => 'Reading a website', WebSearch: () => 'Searching the web' };
 const rule = (dir) => `Edit(//${dir.replaceAll('\\', '/').replace(/^(\w):/, (_, d) => d.toLowerCase())}/**)`;
 const KINDS = {
   claude: {
@@ -17,7 +17,7 @@ const KINDS = {
   codex: {
     edit: ({ session, cwd, access }) => ['--sandbox', access === 'full' ? 'danger-full-access' : 'workspace-write', '-c', `web_search=${access === 'film' ? 'disabled' : 'live'}`, '-C', cwd, ...(session ? ['resume', session] : []), '-'],
     args: (more) => ['exec', '--json', '--skip-git-repo-check', ...more],
-    read: (e) => (e.type === 'thread.started' ? { session: e.thread_id } : e.type === 'turn.completed' ? { end: true } : /failed|error/.test(e.type) ? { bad: e.error?.message ?? e.message ?? 'Codex stopped', end: true } : e.type === 'item.completed' && e.item?.type === 'agent_message' ? { text: e.item.text } : e.type === 'item.started' ? { step: e.item?.type === 'file_change' ? 'Changing the film' : 'Looking at the film' } : {}),
+    read: (e) => (e.type === 'thread.started' ? { session: e.thread_id } : e.type === 'turn.completed' ? { end: true } : /failed|error/.test(e.type) ? { bad: e.error?.message ?? e.message ?? 'Codex stopped', end: true } : e.type === 'item.completed' && e.item?.type === 'agent_message' ? { text: e.item.text } : e.type === 'item.started' ? { step: e.item?.type === 'file_change' ? 'Changing the video' : 'Looking at the video' } : {}),
   },
 };
 export const canDo = (kind) => Boolean(KINDS[provider()?.id]?.[kind]);

@@ -22,7 +22,7 @@ const until = async (state) => { for (let i = 0; i < 600; i++) { const { job } =
 try {
   await load();
   // 1. from the button to the open film, by the modal
-  await button('New film').click(); await page.getByRole('button', { name: /^Video guide/ }).click(); assert.ok(await button('Make the guide').isDisabled());
+  await button('New video').click(); await page.getByRole('button', { name: /^Video guide/ }).click(); assert.ok(await button('Make the guide').isDisabled());
   await page.getByLabel('Link', { exact: true }).fill('nothing'); await button('Make the guide').click(); await page.getByText('That is not a web address.').waitFor(); if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/guide.png` });
   await page.getByLabel('Link', { exact: true }).fill(site.url); await button('Make the guide').click(); await page.locator('.guide .bar').waitFor(); if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/guide-working.png` });
   assert.equal((await call('/api/guide', 'POST', { link: site.url })).status, 409); assert.equal((await call('/api/films')).data.open, 'sample');   // a guide being made leaves the open film alone

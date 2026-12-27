@@ -1,4 +1,4 @@
-/* The film's sound, with the changes made in the film editor. A volume never goes above full, because the preview cannot play louder than that. */
+/* The film's sound, with the changes made in AVEI. A volume never goes above full, because the preview cannot play louder than that. */
 import React from 'react';
 import { Html5Audio, Sequence, staticFile, useVideoConfig } from 'remotion';
 import { audio, type CueEdit, type LineEdit } from './index';

@@ -1,11 +1,11 @@
-; "Film editor.exe": starts the editor without a black window
+; "AVEI.exe": starts the editor without a black window
 Unicode true
-Name "Film editor"
+Name "AVEI"
 OutFile "${OUT}"
 Icon "icon.ico"
 RequestExecutionLevel user
 SilentInstall silent
 Section
   SetOutPath "$EXEDIR\app"
-  ExecShell "" "$EXEDIR\node\node.exe" '"$EXEDIR\app\film-editor.mjs" open' SW_HIDE
+  ExecShell "" "$EXEDIR\node\node.exe" '"$EXEDIR\app\avei.mjs" open' SW_HIDE
 SectionEnd

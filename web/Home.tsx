@@ -1,20 +1,21 @@
 import React from 'react';
 import presets from '../presets/presets.json';
 import { Mini } from './Mini';
+import { Questions } from './questions';
 import { Command, CUE_SHEET, Icon, ICONS, Open, Star } from './parts';
 
 /** where each part of the video begins, in seconds */
-export const CHAPTERS: [number, string][] = [[6, 'Install it as a skill'], [12, 'Start from a preset'], [20, 'Click a text to change it'], [32, 'Set the background'], [42, 'Move a scene'], [54, 'Music and sound effects'], [66, 'Pin notes to moments'], [80, 'Send them to the agent'], [94, 'Collect ideas on the board'], [128, 'Export the film']];
+export const CHAPTERS: [number, string][] = [[6, 'Install it as a skill'], [12, 'Start from a preset'], [20, 'Click a text to change it'], [32, 'Set the background'], [42, 'Move a scene'], [54, 'Music and sound effects'], [66, 'Pin notes to moments'], [80, 'Send them to the agent'], [94, 'Collect ideas on the board'], [128, 'Export the video']];
 export const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 /** the whole export of an 87 second film, from the table in the README */
 const TIMES = [['first', 'First export', '66.6', '1.6'], ['one', 'One text changed', '18.1', '5.7'], ['none', 'Nothing changed', '9.9', '10.4']];
 const Export: React.FC = () => <article className="export" data-see>
-  <div className="export-words"><h3>Change one line. Only its seconds are drawn again.</h3><p>The film is kept in pieces of one second. When you export, a second that looks the same as last time is used again.</p></div>
+  <div className="export-words"><h3>Change one line. Only its seconds are drawn again.</h3><p>The video is kept in pieces of one second. When you export, a second that looks the same as last time is used again.</p></div>
   <fieldset className="switch"><legend className="sr">What changed since the last export</legend>{TIMES.map(([id, name]) => <label key={id}><input type="radio" name="export" id={`export-${id}`} value={id} defaultChecked={id === 'one'} />{name}</label>)}</fieldset>
-  <div className="export-result">{TIMES.map(([id, name, time, more]) => <p key={id} className={`took is-${id}`}><strong>{time}<small> s</small></strong><span>{name}, {more}× faster</span></p>)}<p className="took is-other"><strong>103.3<small> s</small></strong><span>Remotion, the same film</span></p></div>
+  <div className="export-result">{TIMES.map(([id, name, time, more]) => <p key={id} className={`took is-${id}`}><strong>{time}<small> s</small></strong><span>{name}, {more}× faster</span></p>)}<p className="took is-other"><strong>103.3<small> s</small></strong><span>Remotion, the same video</span></p></div>
   <svg className="cells" viewBox="0 0 870 40" preserveAspectRatio="none" aria-hidden="true">{Array.from({ length: 87 }, (_, i) => <rect key={i} className={i > 33 && i < 41 ? 'is-changed' : undefined} x={i * 10 + 0.75} y="0" width="8.5" height="40" rx="1.5" style={{ '--i': i } as React.CSSProperties} />)}</svg>
-  <p className="fine"><span className="key" /> drawn again <span className="key is-kept" /> used again. The film is 87 seconds; which seconds change is an example. Measured on one laptop. <a href="/blog/how-we-made-exports-faster-than-remotion/">How we measured</a></p>
+  <p className="fine"><span className="key" /> drawn again <span className="key is-kept" /> used again. The video is 87 seconds; which seconds change is an example. Measured on one laptop. <a href="/blog/how-we-made-exports-faster-than-remotion/">How we measured</a></p>
 </article>;
 
 const Notes: React.FC = () => <svg className="art art-notes" viewBox="23 14 514 256" aria-hidden="true">
@@ -40,7 +41,7 @@ const Sound: React.FC = () => <svg className="art art-sound" viewBox="23 14 514 
 </svg>;
 const Home_: React.FC = () => <svg className="art art-home" viewBox="23 14 514 256" aria-hidden="true">
   <rect className="paper" x="24" y="24" width="370" height="232" rx="14" /><text className="small is-dim" x="44" y="50">Your computer</text>
-  {[['Your films', 44, 72], ['The editor', 44, 160], ['Your agent', 224, 116]].map(([t, x, y]) => <g key={t} transform={`translate(${x} ${y})`}><rect className="card" width="148" height="62" rx="9" /><text className="mid" x="74" y="37" textAnchor="middle">{t}</text></g>)}
+  {[['Your videos', 44, 72], ['The editor', 44, 160], ['Your agent', 224, 116]].map(([t, x, y]) => <g key={t} transform={`translate(${x} ${y})`}><rect className="card" width="148" height="62" rx="9" /><text className="mid" x="74" y="37" textAnchor="middle">{t}</text></g>)}
   <path className="track" d="M118 134v26M192 103h20q12 0 12 12v24M192 191h20q12 0 12-12v-18" />
   <path className="out" d="M372 147H452" /><circle className="dot spark" r="5" /><text className="small is-dim" x="458" y="143">Only what</text><text className="small is-dim" x="458" y="161">you ask it</text>
 </svg>;
@@ -53,8 +54,8 @@ const CELLS: [string, React.ReactNode, React.FC, React.ReactNode?][] = [
 
 export const Home: React.FC = () => <>
   <div className="wrap hero" id="top">
-    <h1 data-see><span>Your agent makes the film.</span> <span className="quiet"><span className="picked">You click<i /><i /><i /><i /></span> what to change.</span></h1>
-    <div className="hero-row"><p>AVEI is a free, open-source video editor for Claude Code and Codex. The agent writes the film as code. You fix the words and colours yourself, pin notes for the rest, and export an MP4.</p>
+    <h1 data-see><span>Your agent makes the video.</span> <span className="quiet"><span className="picked">You click<i /><i /><i /><i /></span> what to change.</span></h1>
+    <div className="hero-row"><p>AVEI, the agentic video editor interface, is a free, open-source video editor for <a href="https://code.claude.com/docs">Claude Code</a> and <a href="https://developers.openai.com/codex">Codex</a>. The agent writes the video as code. You fix the words and colours yourself, pin notes for the rest, and export an MP4.</p>
       <div className="row"><Open /><Star /></div></div>
     <Mini />
   </div>
@@ -66,21 +67,23 @@ export const Home: React.FC = () => <>
 
   <section className="wrap demo" id="demo"><h2>The real editor, start to finish. <span className="quiet">Two minutes, with sound.</span></h2>
     <div className="demo-row">
-      <video controls preload="none" playsInline poster="/media/demo.webp" width="1600" height="900" aria-label="Guide to the editor, 2 minutes 20 seconds" data-video><source src="/media/demo.mp4" type="video/mp4" /></video>
+      <video controls preload="none" playsInline poster="/media/demo.webp" width="1600" height="900" aria-label="Guide to AVEI, 2 minutes 20 seconds" data-video><source src="/media/demo.mp4" type="video/mp4" /></video>
       <ol className="chapters">{CHAPTERS.map(([s, name]) => <li key={s}><button type="button" data-chapter={s}><time dateTime={`PT${s}S`}>{clock(s)}</time>{name}</button></li>)}</ol>
     </div>
     <h3 className="strip-title">Start from one of these, or from nothing</h3>
     <ul className="strip">{presets.filter((p) => p.id !== 'empty').map((p) => <li key={p.id}><button type="button" data-clip aria-label={`Play a piece of ${p.title}`}><video muted loop playsInline preload="none" poster={`/media/${p.id}.webp`} width="640" height="360" src={`/media/${p.id}.mp4`} tabIndex={-1} /></button><h4>{p.title.replace(/ \(.*/, '')}</h4><p>{p.text}</p></li>)}</ul>
   </section>
 
-  <section className="wrap start" id="start"><h2>Ask for your first film.</h2>
+  <Questions />
+
+  <section className="wrap start" id="start"><h2>Ask for your first video.</h2>
     <div className="composer">
       <fieldset className="switch"><legend className="sr">How you want to use it</legend>{[['app', 'On its own'], ['claude', 'Claude Code skill'], ['codex', 'Codex skill']].map(([id, name]) => <label key={id}><input type="radio" name="way" value={id} defaultChecked={id === 'app'} />{name}</label>)}</fieldset>
-      <div className="way is-app"><Command>{'git clone https://github.com/Somraj-234/avei.git film-editor\ncd film-editor\nnode film-editor.mjs open'}</Command></div>
-      <div className="way is-claude"><Command>{'git clone https://github.com/Somraj-234/avei.git ~/.claude/skills/film-editor\nclaude "make me a 20 second launch film"'}</Command></div>
-      <div className="way is-codex"><Command>{'git clone https://github.com/Somraj-234/avei.git ~/.codex/skills/film-editor\ncodex "make me a 20 second launch film"'}</Command></div>
+      <div className="way is-app"><Command>{'git clone https://github.com/Somraj-234/avei.git\ncd avei\nnode avei.mjs open'}</Command></div>
+      <div className="way is-claude"><Command>{'git clone https://github.com/Somraj-234/avei.git ~/.claude/skills/avei\nclaude "make me a 20 second launch video"'}</Command></div>
+      <div className="way is-codex"><Command>{'git clone https://github.com/Somraj-234/avei.git ~/.codex/skills/avei\ncodex "make me a 20 second launch video"'}</Command></div>
     </div>
-    <div className="start-row"><p>You need Node.js 22, ffmpeg and Chrome or Edge. The first start shows what is missing. Tested on Windows 11; macOS and Linux should work but have not been tried yet.</p><div className="row"><Open>Open the editor</Open><a className="button" href="/docs/">Read the docs</a></div></div>
+    <div className="start-row"><p>{'You need '}<a href="https://nodejs.org">Node.js 22</a> or newer, <a href="https://ffmpeg.org">ffmpeg</a> and Chrome or Edge. The first start shows what is missing. Tested on Windows 11; macOS and Linux should work but have not been tested yet.</p><div className="row"><Open>Open the editor</Open><a className="button" href="/docs/">Read the docs</a></div></div>
   </section>
-  <nav className="reel" aria-label="Parts of this page" data-reel><div className="wrap reel-in"><div className="reel-track">{[['top', 'Start'], ['features', 'Features'], ['demo', 'Demo'], ['start', 'Get it']].map(([id, name]) => <a key={id} href={`#${id}`}>{name}</a>)}<i className="reel-head" /></div></div></nav>
+  <nav className="reel" aria-label="Parts of this page" data-reel><div className="wrap reel-in"><div className="reel-track">{[['top', 'Start'], ['features', 'Features'], ['demo', 'Demo'], ['questions', 'Questions'], ['start', 'Get it']].map(([id, name]) => <a key={id} href={`#${id}`}>{name}</a>)}<i className="reel-head" /></div></div></nav>
 </>;

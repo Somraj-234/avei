@@ -1,19 +1,20 @@
 {
-  "name": "film-editor",
+  "name": "avei",
   "version": "0.2.0",
   "private": true,
   "license": "MIT",
   "type": "module",
   "homepage": "https://www.avei.space",
-  "description": "Make and change short films with your own agent, on your own computer",
+  "description": "AVEI - Agentic video editor interface. A free, open-source video editor for Claude Code and Codex",
   "bin": {
-    "film-editor": "film-editor.mjs"
+    "avei": "avei.mjs"
   },
   "engines": {
     "node": ">=22"
   },
   "files": [
     "SKILL.md",
+    "avei.mjs",
     "film-editor.mjs",
     "server.mjs",
     "tsconfig.film.json",
@@ -26,7 +27,7 @@
   ],
   "scripts": {
     "dev": "node --watch server.mjs",
-    "start": "node film-editor.mjs open",
+    "start": "node avei.mjs open",
     "build": "node tools/build-app.mjs",
     "site": "node tools/build-site.mjs",
     "site:dev": "node tools/build-site.mjs --serve",

@@ -17,7 +17,7 @@ try {
   // 1. a note is sent from the page; the film shows the new code, and the answer is under the note
   await call('/api/notes', 'POST', { frame: 30, source: 30, scene: 'Sun', text: 'Make the sun "bigger" & calmer' }); await load();
   await button('Chat').click(); await page.getByText('Not sent yet').waitFor(); await button('Send 1 note to Claude Code').click(); await page.waitForFunction(() => document.querySelector('h1')?.innerText.includes('Changed by the agent')); await page.getByText('Did note 1.').waitFor();
-  const [first] = asked(); assert.equal(path.resolve(first.cwd), path.join(films, 'spring-launch')); assert.ok(first.args.includes('--restricted') && first.args.includes('--strict-mcp-config') && first.args.includes('acceptEdits') && !first.args.some((a) => /bypass|dangerous/i.test(a))); assert.match(first.prompt, /Make the sun \\"bigger\\" & calmer/); assert.match(first.prompt, /How a film is made/);
+  const [first] = asked(); assert.equal(path.resolve(first.cwd), path.join(films, 'spring-launch')); assert.ok(first.args.includes('--restricted') && first.args.includes('--strict-mcp-config') && first.args.includes('acceptEdits') && !first.args.some((a) => /bypass|dangerous/i.test(a))); assert.match(first.prompt, /Make the sun \\"bigger\\" & calmer/); assert.match(first.prompt, /How a video is made/);
   assert.equal(json('spring-launch/notes/notes.json')[0].status, 'open'); assert.equal(await page.getByRole('button', { name: /^Send \d/ }).count(), 0);   // answered: not sent twice
 
   // 2. undo puts the film back, and again brings the work back
@@ -25,7 +25,7 @@ try {
   await page.locator('.turn-foot').getByRole('button', { name: 'Redo' }).click(); await page.waitForFunction(() => document.querySelector('h1')?.innerText.includes('Changed by')); assert.equal(title(), 'Changed by the agent');
 
   // 3. a change that does not build goes back to the agent once, in the same talk
-  assert.equal((await call('/api/agent', 'POST', { text: 'BREAK it' })).status, 202); await until('done'); const last = asked().slice(-2); assert.match(last[1].prompt, /does not build/); assert.ok(last[1].args.includes('talk-1')); assert.equal(title(), 'Mended'); assert.doesNotMatch(last[0].prompt, /How a film is made/);
+  assert.equal((await call('/api/agent', 'POST', { text: 'BREAK it' })).status, 202); await until('done'); const last = asked().slice(-2); assert.match(last[1].prompt, /does not build/); assert.ok(last[1].args.includes('talk-1')); assert.equal(title(), 'Mended'); assert.doesNotMatch(last[0].prompt, /How a video is made/);
 
   // 4. while it works: no second one, no export, no delete; stop works; a failure says why
   await call('/api/agent', 'POST', { text: 'WAIT' }); for (const [url, method, body] of [['/api/agent', 'POST', { text: 'more' }], ['/api/export', 'POST', { quality: 'draft' }], ['/api/films', 'DELETE', { name: 'spring-launch' }]]) assert.equal((await call(url, method, body)).status, 409, url);

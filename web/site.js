@@ -23,7 +23,7 @@ const finder = $('[data-finder]');
 if (finder) {
   const EDITOR = `http://localhost:${Number(new URLSearchParams(location.search).get('port')) || 4600}`, title = $('h1', finder), say = $('[data-say]', finder), rest = $$('[data-missing],[data-again],[data-direct]', finder);
   const show = () => {
-    const f = document.createElement('iframe'); f.className = 'real'; f.src = EDITOR; f.title = 'Film editor'; f.allow = 'fullscreen; autoplay; clipboard-write; local-network-access; loopback-network';
+    const f = document.createElement('iframe'); f.className = 'real'; f.src = EDITOR; f.title = 'AVEI'; f.allow = 'fullscreen; autoplay; clipboard-write; local-network-access; loopback-network';
     // the editor says hello from inside the frame. An older one does not, or may not be shown here at all: then the way out appears
     const late = setTimeout(() => { root.classList.add('is-silent'); say.textContent = 'The editor is running. If you do not see it, open it in this tab, or update it with git pull.'; }, 6000);
     addEventListener('message', (e) => { if (e.source === f.contentWindow && e.data === 'film-editor') { clearTimeout(late); root.classList.remove('is-silent'); } });

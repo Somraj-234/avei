@@ -20,18 +20,26 @@ test('links, headings and data', () => {
     }
   }
 });
+test('what search engines and AI tools read', () => {
+  const graph = (html) => JSON.parse(/application\/ld\+json">(.*?)<\/script>/.exec(html)[1])['@graph'], home = files['index.html'], faq = graph(home).find((x) => x['@type'] === 'FAQPage').mainEntity;
+  for (const [, url, on] of files['sitemap.xml'].matchAll(/<loc>https:\/\/[^/]+\/(.*?)<\/loc><lastmod>(.*?)<\/lastmod>/g)) { const all = graph(files[`${url}index.html`]); assert.ok(all.some((x) => x['@type'] === 'Organization'), url); assert.equal(all.find((x) => x['@type'] === 'WebPage').dateModified, on); assert.match(on, /^\d{4}-\d\d-\d\d$/); }
+  assert.equal(files['sitemap.xml'].match(/<lastmod>/g).length, files['sitemap.xml'].match(/<loc>/g).length);
+  for (const { name, acceptedAnswer: { text } } of faq) { assert.ok(home.includes(`<h3>${name}</h3>`), name); assert.doesNotMatch(text, /\]\(|https:/); }
+  const about = /name="description" content="([^"]*)"/.exec(home)[1]; assert.ok(about.length >= 50 && about.length <= 160);
+  for (const [name, text] of Object.entries(files)) assert.doesNotMatch(text.replace(/<code>Film editor<\/code>/, ''), /film editor\b/i, `the old name in ${name}`);
+});
 test('in the browser', async (t) => {
   const server = await serve(0), url = `http://localhost:${server.address().port}`, browser = await chromium.launch({ channel: 'chrome', args: ['--mute-audio'] }), problems = [];
-  // a stand-in for the editor, that can be there or not
+  // a stand-in for the editor, that can be there or not. A real one on port 4600 refuses this page (frame-ancestors), as it should
   let up = false, hello = true; const editor = http.createServer((req, res) => (up ? res.setHeader('content-type', 'text/html').end(`<h1>The editor</h1>${hello ? "<script>parent.postMessage('film-editor', '*')</script>" : ''}`) : req.socket.destroy())); await new Promise((r) => editor.listen(0, '127.0.0.1', r)); const port = editor.address().port;
-  const open = async (where = '/', options = {}) => { const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, ...options }); page.setDefaultTimeout(8000); page.on('console', (m) => { if (!/ERR_EMPTY_RESPONSE|ERR_CONNECTION|ERR_UNSAFE_PORT/.test(m.text())) problems.push(m.text()); }); page.on('pageerror', (e) => problems.push(e.message)); await page.goto(url + where); return page; };
+  const open = async (where = '/', options = {}) => { const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, ...options }); page.setDefaultTimeout(8000); page.on('console', (m) => { if (!/ERR_EMPTY_RESPONSE|ERR_CONNECTION|ERR_UNSAFE_PORT|frame-ancestors/.test(m.text())) problems.push(m.text()); }); page.on('pageerror', (e) => problems.push(e.message)); await page.goto(url + where); return page; };
   try {
     await Promise.all([
       t.test('the small editor', async () => {
         const page = await open(), title = page.locator('[data-item="title"]'), button = (name) => page.locator('.mini').getByRole('button', { name, exact: true });
         await page.locator('[data-pick="title"]').click(); assert.equal(await button('Play').count(), 1); assert.equal(await page.locator('[data-chosen]').isVisible(), true);
         await page.getByLabel('Wording').fill('W'.repeat(24)); const [a, b] = [await title.boundingBox(), await page.locator('.stage').boundingBox()]; assert.ok(a.x >= b.x && a.x + a.width <= b.x + b.width, 'the longest title fits');
-        await button('Undo').click(); assert.equal(await title.textContent(), 'Meet your next film'); assert.equal(await button('Undo').isDisabled(), true);
+        await button('Undo').click(); assert.equal(await title.textContent(), 'Meet your next video'); assert.equal(await button('Undo').isDisabled(), true);
         await page.locator('.scenes button').nth(2).click(); assert.equal(await page.locator('[data-time]').textContent(), '0:06.0'); assert.equal(await page.locator('[data-scene]').textContent(), 'Result');
         await page.getByRole('tab', { name: 'Chat' }).click(); await page.locator('[data-ask]').first().dblclick(); await page.locator('.theirs').waitFor(); assert.equal(await page.locator('.mine').count(), 1); assert.equal(await page.locator('[data-notes] i').count(), 1);
         assert.equal(await page.locator('.film').evaluate((e) => e.style.getPropertyValue('--dot')), '#f0531c');

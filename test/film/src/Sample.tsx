@@ -12,7 +12,7 @@ export const VOICE: Line[] = [[20, 'One line of voice.'], [480, 'A second line.'
 const Scenes: React.FC = () => {
   const f = useF();
   return <>
-    <Words f={f} at={0} end={120} x={960} y={540} size={120} weight={600}>A sample film</Words>
+    <Words f={f} at={0} end={120} x={960} y={540} size={120} weight={600}>A sample video</Words>
     {f >= 120 && f < 450 && <Box b={{ x: 460, y: 500, w: 1000, h: 120, r: 60 }} style={{ background: C.white, border: `2px solid ${C.line}` }}>
       <div style={{ position: 'absolute', left: 50, top: 36, fontSize: 36, lineHeight: '48px', whiteSpace: 'pre', color: C.ink }}>{PROMPT.slice(0, Math.max(1, Math.floor((f - TYPE) / 2)))}</div></Box>}
     {f >= 450 && f < 900 && <Box b={{ x: 560, y: 200, w: 800, h: 560, r: 24 }} style={{ background: C.fill }} />}

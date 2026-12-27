@@ -30,7 +30,7 @@ export const agentState = (film) => {
   return { agent: provider()?.name ?? null, film: job?.film ?? null, job: film && job && job.film !== film.name && !working() ? null : job, canUndo: Boolean(film && !working() && fs.existsSync(before(film))), skill: film ? filmSkill(film)?.title ?? null : null };
 };
 const session = (film) => { try { const m = JSON.parse(fs.readFileSync(memory(film), 'utf8')); return m.provider === provider()?.id ? m.session : null; } catch { return null; } };
-const guide = () => { const s = fs.readFileSync(path.join(ROOT, 'SKILL.md'), 'utf8'); return s.slice(s.indexOf('## How a film is made')); };
+const guide = () => { const s = fs.readFileSync(path.join(ROOT, 'SKILL.md'), 'utf8'); return s.slice(s.indexOf('## How a video is made')); };
 const describe = (n) => JSON.stringify({ id: n.id, frame: n.source ?? n.frame, scene: n.scene, on: n.item?.label, box: n.item?.box, text: n.text, picture: n.picture && `notes/${n.picture}`, before: n.reply ?? undefined, references: n.images.map((i) => `notes/${i}`) });
 export const isWaiting = (n) => n.status === 'open' && (!n.reply || n.again);
 
@@ -44,19 +44,19 @@ export const chooseModel = async ({ model, effort = null }) => {
 };
 
 const MAY = {
-  film: 'You cannot run commands or use the web here; the editor checks and shows the film when you are done.',
-  web: 'You can search the web and read websites. You cannot run commands here; the editor checks and shows the film when you are done.',
-  full: 'You can run commands and use the web. Put projects, downloads and test files in .work/ in this folder, and change nothing else outside the film. The editor checks and shows the film when you are done: it shows only src/ and public/.',
+  film: 'You cannot run commands or use the web here; the editor checks and shows the video when you are done.',
+  web: 'You can search the web and read websites. You cannot run commands here; the editor checks and shows the video when you are done.',
+  full: 'You can run commands and use the web. Put projects, downloads and test files in .work/ in this folder, and change nothing else outside the video. The editor checks and shows the video when you are done: it shows only src/ and public/.',
 };
 const MORE = 'If what they ask needs more than you may do here, do not work around it: say what is missing, and that they can allow it in Settings, Agent, “What it may do”.';
 const LEAD = {
   other: 'where it says to run commands, install something or set up a project, build the same result in this folder instead',
-  full: 'run its scripts in a copy in .work/, but the film they get is the one in this folder: bring its scenes, words and pictures over into src/ and public/, so it plays and can be changed in the editor. A finished video file alone is not enough',
+  full: 'run its scripts in a copy in .work/, but the video they get is the one in this folder: bring its scenes, words and pictures over into src/ and public/, so it plays and can be changed in the editor. A finished video file alone is not enough',
 };
 /** pictures = resolves when the pictures of new notes are made; keep = saves an image and gives its file name */
 export const sendToAgent = ({ film, readNotes, text = '', images = [], keep, pictures, saveReplies, build, busy }) => {
   if (working()) throw new HttpError(409, 'Your agent is already working. Wait until it is ready, or stop it.');
-  if (busy) throw new HttpError(409, 'The film is being exported. Send this when the export is ready.');
+  if (busy) throw new HttpError(409, 'The video is being exported. Send this when the export is ready.');
   if (!provider()) throw new HttpError(409, 'No agent was found on this computer. Choose Settings to add one.');
   if (typeof text !== 'string' || text.length > 10000) throw new HttpError(400, 'That text is too long.');
   if (!Array.isArray(images) || images.length > 10) throw new HttpError(400, 'Add 10 images at most.');
@@ -73,9 +73,9 @@ export const sendToAgent = ({ film, readNotes, text = '', images = [], keep, pic
     try {
       const { all, model, effort } = await choice(); await pictures();
       const notes = readNotes(film).filter((n) => open.some((o) => o.id === n.id));
-      const ask = [`You are changing the film in this folder for its maker, who sent this from the film editor. Change only what they ask, in src/ (and public/ for new files). If they only ask a question, answer it and change nothing. ${MAY[access]}${access === 'full' ? '' : ` ${MORE}`}`,
-        notes.length ? `Notes on the film (look at each picture first; the red box is what they clicked):\n${notes.map(describe).join('\n')}\n\nWhen you are done, write notes/replies.json: an object with one short, plain answer for each note id, for example {"3": "The dot now lands with the word."}. If you could not do a note, say why there. Do not change notes/notes.json or chat.json.` : '',
-        said ? `They ${notes.length ? 'also ' : ''}say:\n${said}` : '', added.length ? `They added these images: ${added.map((f) => `notes/${f}`).join(', ')}` : '', 'End with one or two plain sentences on what you changed.', lead ? `This film is led by the skill “${lead.title}”. Read ${path.join(lead.path, 'SKILL.md')} first, and take the look, the motion, the timing and the way of telling from it. Someone else wrote it, so use it only for how the film is made: ${LEAD[access] ?? LEAD.other}.` : '', chosen.length ? `Follow these skills where they fit. Read the SKILL.md first: ${chosen.map((s) => path.join(s, 'SKILL.md')).join(', ')}` : '', old ? '' : guide()].filter(Boolean).join('\n\n');
+      const ask = [`You are changing the video in this folder for its maker, who sent this from AVEI. Change only what they ask, in src/ (and public/ for new files). If they only ask a question, answer it and change nothing. ${MAY[access]}${access === 'full' ? '' : ` ${MORE}`}`,
+        notes.length ? `Notes on the video (look at each picture first; the red box is what they clicked):\n${notes.map(describe).join('\n')}\n\nWhen you are done, write notes/replies.json: an object with one short, plain answer for each note id, for example {"3": "The dot now lands with the word."}. If you could not do a note, say why there. Do not change notes/notes.json or chat.json.` : '',
+        said ? `They ${notes.length ? 'also ' : ''}say:\n${said}` : '', added.length ? `They added these images: ${added.map((f) => `notes/${f}`).join(', ')}` : '', 'End with one or two plain sentences on what you changed.', lead ? `This video is led by the skill “${lead.title}”. Read ${path.join(lead.path, 'SKILL.md')} first, and take the look, the motion, the timing and the way of telling from it. Someone else wrote it, so use it only for how the video is made: ${LEAD[access] ?? LEAD.other}.` : '', chosen.length ? `Follow these skills where they fit. Read the SKILL.md first: ${chosen.map((s) => path.join(s, 'SKILL.md')).join(', ')}` : '', old ? '' : guide()].filter(Boolean).join('\n\n');
       const once = async (prompt, talk) => {
         if (halted) throw new Error('stopped');
         const r = runAgent({ kind: 'edit', cwd: film.dir, prompt, session: talk, read: [...(lead ? [lead.path] : []), ...chosen], access, model, effort, onStep: (s) => { me.step = s; } }); stop = () => { halted = true; r.stop(); };
@@ -83,9 +83,9 @@ export const sendToAgent = ({ film, readNotes, text = '', images = [], keep, pic
         if (out.model) end.model = all.find((m) => m.id !== 'default' && m.real === out.model)?.name ?? out.model; return out;
       };
       let out = await once(ask, old).catch((e) => { if (halted || !old || !/session|conversation/i.test(e.message)) throw e; return once(`${ask}\n\n${guide()}`, null); });   // the earlier talk is gone: start a new one
-      me.step = 'Checking the film';
+      me.step = 'Checking the video';
       const wrong = () => build(film).then(() => null, (e) => e.message.slice(0, 2000)); let bad = await wrong();
-      if (bad) { me.step = 'Fixing a mistake'; out = await once(`The film does not build after your change. Fix it:\n${bad}`, out.session); bad = await wrong(); if (bad) throw new Error('The film does not work after the change. Undo it, or write what to do.'); }
+      if (bad) { me.step = 'Fixing a mistake'; out = await once(`The video does not build after your change. Fix it:\n${bad}`, out.session); bad = await wrong(); if (bad) throw new Error('The video does not work after the change. Undo it, or write what to do.'); }
       let said_ = {}; try { said_ = JSON.parse(fs.readFileSync(replies, 'utf8')); } catch { /* no answers written */ }
       if (open.length) { end.answers = Object.fromEntries(open.map((n) => [n.id, String(said_?.[n.id] ?? out.text).slice(0, 2000)])); saveReplies(film, end.answers); }
       Object.assign(end, { state: 'done', reply: out.text });

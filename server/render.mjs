@@ -89,7 +89,7 @@ export const startExport = ({ quality = 'full' }) => {
         const own = await drawFilm({ film, dir: path.join(film.pieces, quality), draft, onProgress: step, onStop: (f) => { end = f; } });
         made = { seconds: own.seconds, input: ['-framerate', String(own.fps), '-f', 'h264', '-i', own.video, '-i', own.sound] }; me.drawn = own.drawn; me.all = own.count;
       } catch (e) {   // our own drawing needs a new Chrome and does not know every kind of film: Remotion draws those, slower
-        checkStop(); console.error(`Our own drawing did not work, Remotion draws this film: ${e.message}`);
+        checkStop(); console.error(`Our own drawing did not work, Remotion draws this video: ${e.message}`);
         made = await withFilm(film, async (serveUrl, composition) => {
           checkStop();
           await renderMedia({ ...CHROME, serveUrl, composition, codec: 'h264', outputLocation: part, cancelSignal, overwrite: true, colorSpace: 'bt709', audioCodec: 'aac', audioBitrate: '320k', enforceAudioTrack: true,

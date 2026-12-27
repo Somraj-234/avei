@@ -117,6 +117,6 @@ export const AudioPanel: React.FC<{ sound: Sound; onSound: (s: Sound) => void; o
     {sound.kind === 'line' && line !== NO_LINE && <details className="more"><summary>Make a new voice-over</summary><SoundMaker key="voice" kind="voice" words={line.text} onUse={(file) => { void list(); useLine(file); }} /></details>}
     {l.seconds !== undefined && sound.kind === 'line' && line.from + l.seconds * film.fps > (film.voice[film.voice.indexOf(line) + 1]?.from ?? film.length) && <p className="error" role="status">This recording runs into the next line.</p>}
     {sound.kind === 'line' && <p className="empty">“{line.text}”</p>}
-    <p className="empty">Play the film to hear a change together with the rest.</p>
+    <p className="empty">Play the video to hear a change together with the rest.</p>
   </>;
 };

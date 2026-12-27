@@ -1,4 +1,4 @@
-/* What every preset film is built with: one font, a few colours, movement, and the sound. Words stay plain text inside one element, so the film editor can change them. */
+/* What every preset film is built with: one font, a few colours, movement, and the sound. Words stay plain text inside one element, so AVEI can change them. */
 import { loadFont } from '@remotion/google-fonts/InterTight';
 import React, { useEffect, useState } from 'react';
 import { continueRender, delayRender, Easing, Html5Audio, staticFile, useCurrentFrame } from 'remotion';

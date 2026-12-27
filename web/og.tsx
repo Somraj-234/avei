@@ -20,6 +20,6 @@ const Og: React.FC = () => <svg xmlns="http://www.w3.org/2000/svg" width="1200" 
   <path d={name} fill="none" stroke={LINE} strokeWidth="3" strokeLinejoin="round" clipPath="url(#code)" />
   <g fill="#fff" stroke={LINE} strokeWidth="3">{points.filter(([x]) => x > HEAD + 10).map(([x, y]) => <rect key={`${x} ${y}`} x={x - 5} y={y - 5} width="10" height="10" rx="2" />)}</g>
   <path d={`M${HEAD} 92V444`} stroke={BLUE} strokeWidth="4" strokeLinecap="round" /><circle cx={HEAD} cy="92" r="10" fill={BLUE} />
-  <text x="64" y="540" fontSize="40" fontWeight="500" letterSpacing="-1">Your agent makes the film.<tspan dx="12" fill="#82827a">You click what to change.</tspan></text>
+  <text x="64" y="540" fontSize="40" fontWeight="500" letterSpacing="-1">Your agent makes the video.<tspan dx="12" fill="#82827a">You click what to change.</tspan></text>
 </svg>;
 export const picture = (regular: string, medium: string) => `<style>@font-face{font-family:"Open Runde";font-weight:400;src:url(data:font/woff2;base64,${regular})}@font-face{font-family:"Open Runde";font-weight:500;src:url(data:font/woff2;base64,${medium})}body{margin:0}svg{display:block}</style>${renderToStaticMarkup(<Og />)}`;

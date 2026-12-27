@@ -1,4 +1,4 @@
-/* Animations chosen in the film editor for one text, on top of whatever the film already does with it. Worked out from the frame, so preview and render are the same. */
+/* Animations chosen in AVEI for one text, on top of whatever the film already does with it. Worked out from the frame, so preview and render are the same. */
 import { createElement, type CSSProperties, type ReactNode } from 'react';
 import { Easing, useVideoConfig } from 'remotion';
 import { useSource } from './Cut';

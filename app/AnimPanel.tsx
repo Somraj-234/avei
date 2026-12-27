@@ -14,7 +14,7 @@ export const AnimPanel: React.FC<{ anims: Anim[]; pieces: boolean; findStart: ()
   const rows = (i: number) => {
     const a = anims[i], set = (c: Partial<Anim>) => put(i, Object.fromEntries(Object.entries({ ...a, ...c }).filter(([, v]) => v !== undefined)) as Anim, Object.keys(c)[0]), loop = a && LOOPS.includes(a.kind);
     return <>
-      <SelectControl label={i ? 'Second' : 'Animation'} value={a?.kind ?? ''} options={[{ value: '', label: i ? 'None' : 'As in the film' }, ...KINDS.map(([value, label]) => ({ value, label }))]}
+      <SelectControl label={i ? 'Second' : 'Animation'} value={a?.kind ?? ''} options={[{ value: '', label: i ? 'None' : 'As in the video' }, ...KINDS.map(([value, label]) => ({ value, label }))]}
         onChange={(v) => put(i, v ? { ...a, kind: v as Anim['kind'], start: a?.start ?? anims[0]?.start ?? findStart(), way: a?.way ?? (v === 'wipe' ? 'right' : 'up') } : null, 'kind')} />
       {a && <>
         <Slider label="Speed" min={0.2} max={4} step={0.1} value={a.speed ?? 1} onChange={(speed) => set({ speed })} />

@@ -1,4 +1,4 @@
-// Film editor: a local page to play a film and pin notes on it. Runs only on this computer.
+// AVEI: a local page to play a film and pin notes on it. Runs only on this computer.
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -220,8 +220,8 @@ const handle = async (req, res) => {
   if (url === '/api/backgrounds' && req.method === 'GET') return sendJson(res, 200, fs.existsSync(F.backgrounds) ? fs.readdirSync(F.backgrounds).filter((f) => LOOK_WORDS.image.test(f)) : []);
   if (url === '/api/films' && req.method === 'DELETE') {
     const { name } = await readBody(req);
-    if (exporting() && exportState().film === name) throw new HttpError(409, 'This film is being exported. Wait until it is ready, or stop the export.');
-    if (working() && agentState().film === name) throw new HttpError(409, 'Your agent is working on this film. Wait until it is ready, or stop it.');
+    if (exporting() && exportState().film === name) throw new HttpError(409, 'This video is being exported. Wait until it is ready, or stop the export.');
+    if (working() && agentState().film === name) throw new HttpError(409, 'Your agent is working on this video. Wait until it is ready, or stop it.');
     return sendJson(res, 200, await deleteFilm(name));
   }
   if (url === '/api/films') return sendJson(res, req.method === 'POST' ? 201 : 200, req.method === 'POST' ? newFilm(await readBody(req)) : filmList());
@@ -232,7 +232,7 @@ const handle = async (req, res) => {
   if (url === '/api/guide' && req.method === 'DELETE') return sendJson(res, 200, stopGuide());
   if (url === '/api/guide') return sendJson(res, 200, guideState());
   if (url === '/api/guide/sign-in' && req.method === 'POST') return sendJson(res, 201, openDoor(await readBody(req)));
-  if (url === '/api/export' && req.method === 'POST' && working() && agentState().film === F.name) throw new HttpError(409, 'Your agent is changing this film. Export it when that is ready.');
+  if (url === '/api/export' && req.method === 'POST' && working() && agentState().film === F.name) throw new HttpError(409, 'Your agent is changing this video. Export it when that is ready.');
   if (url === '/api/export' && req.method === 'POST') return sendJson(res, 202, startExport(await readBody(req)));
   if (url === '/api/export' && req.method === 'DELETE') return sendJson(res, 200, stopExport());
   if (url === '/api/export') return sendJson(res, 200, exportState());
@@ -287,7 +287,7 @@ server.on('error', async (e) => {
   setTimeout(() => server.listen(PORT, '127.0.0.1'), 500);
 });
 server.on('listening', () => {
-  console.log(`Film editor: http://localhost:${PORT}\nKeep this window open while you work.`);
+  console.log(`AVEI: http://localhost:${PORT}\nKeep this window open while you work.`);
   readNotes().filter((n) => !n.picture && n.status === 'open').forEach(queuePicture);   // pictures a closed editor did not finish
   if (APP) { if (AGAIN || openApp(PORT)) stopWithWindow(busy); } else if (process.argv.includes('--open') && !AGAIN) show(`http://localhost:${PORT}`);
   editorJs().catch(() => undefined); filmJs().catch(() => undefined);   // ready before the page asks

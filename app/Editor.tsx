@@ -124,7 +124,7 @@ const Overview: React.FC<{ edits: Edits; scene: string; onBackground: () => void
   const a = edits.audio ?? {}, b = edits.backgrounds?.film, cues = film.cues.filter((c) => !c.typing), count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   const rows: [string, string, (() => void) | null][] = [['Background', b?.image ? 'Picture' : b?.pattern ? 'Pattern' : b?.color ?? 'Original', onBackground], ['Scene', scene, onScene], ['Music', a.music?.off ? 'Off' : nice(a.music?.file ?? film.song.file), () => onSound({ kind: 'music' })],
     ['Voice', a.voice?.off ? 'Off' : count(film.voice.length, 'line', 'lines'), film.voice.length ? () => onSound({ kind: 'line', id: film.voice[0].id }) : null], ['Effects', a.effects?.off ? 'Off' : count(cues.length, 'sound', 'sounds'), cues.length ? () => onSound({ kind: 'cue', id: cues[0].id }) : null]];
-  return <div className="overview"><p className="empty">Click anything in the film to change it.</p><h2>Or choose a part</h2>
+  return <div className="overview"><p className="empty">Click anything in the video to change it.</p><h2>Or choose a part</h2>
     <ul>{rows.map(([name, now, go]) => go && <li key={name}><button type="button" aria-label={name} onClick={go}><strong>{name}</strong><span className="label">{now}</span><Icon d="M8 6l4 4-4 4" /></button></li>)}</ul></div>;
 };
 
@@ -255,7 +255,7 @@ const Editor: React.FC<{ saved: Edits }> = ({ saved }) => {
   const inputs = useMemo(() => ({ edits }), [edits]);   // a new object makes the film draw again
   const view = useMemo(() => <Player ref={player} inputProps={inputs} component={film.component} durationInFrames={film.length} fps={film.fps} compositionWidth={film.width} compositionHeight={film.height}
     style={{ width: '100%', height: '100%' }} numberOfSharedAudioTags={48} acknowledgeRemotionLicense
-    errorFallback={({ error: e }) => <p className="film-error">The film stopped here: {e.message}</p>} />, [inputs, starts]);
+    errorFallback={({ error: e }) => <p className="film-error">The video stopped here: {e.message}</p>} />, [inputs, starts]);
   const item = itemOf(draft), empty = draft?.items.length === 0, key = item?.text?.key, editing = (empty || Boolean(key)) && mode === 'edit', scene = useSyncExternalStore(watchFrame, () => film.scenes[Math.max(0, sceneAt(player.current?.getCurrentFrame() ?? 0))][1]);
   const [spot, setSpot] = useState<{ box: Box; outside: boolean } | null>(null);
   useEffect(() => {   // follow the text after an edit; fonts and a restarted film need a moment
@@ -275,12 +275,12 @@ const Editor: React.FC<{ saved: Edits }> = ({ saved }) => {
   const cue = sound?.kind === 'cue' ? film.cues.find((c) => c.id === sound.id) : null, line = sound?.kind === 'line' ? film.voice.find((v) => v.id === sound.id) : null;
 
   return <div className={`editor is-${part}`} style={{ '--side': `${sizes.side}px`, '--foot': sizes.foot ? `min(${sizes.foot}px, 420px, 50dvh)` : 'auto' } as React.CSSProperties}>
-    <header><FilmMenu ready={saveNow} /><nav className="places" aria-label="Parts of the editor">{(['film', 'board', 'library'] as const).map((p) => <button key={p} type="button" aria-current={part === p || undefined} onClick={() => goTo(p)}>{{ film: 'Film', board: 'Board', library: 'Library' }[p]}</button>)}</nav><span className="status" role="status">{{ saved: '', saving: 'Saving…', failed: 'Not saved' }[saving]}</span>
+    <header><FilmMenu ready={saveNow} /><nav className="places" aria-label="Parts of the editor">{(['film', 'board', 'library'] as const).map((p) => <button key={p} type="button" aria-current={part === p || undefined} onClick={() => goTo(p)}>{{ film: 'Video', board: 'Board', library: 'Library' }[p]}</button>)}</nav><span className="status" role="status">{{ saved: '', saving: 'Saving…', failed: 'Not saved' }[saving]}</span>
       <button type="button" className="icon-button for-film" aria-label="Undo" title="Undo (Ctrl + Z)" disabled={past.current.length === 0} onClick={undo}><Icon d={UNDO} /></button>
       <button type="button" className="icon-button for-film" aria-label="Redo" title="Redo (Ctrl + Shift + Z)" disabled={future.current.length === 0} onClick={redo}><Icon d={REDO} /></button><Help /><Theme /><button type="button" className="icon-button" aria-label="Settings" title="Settings and help" aria-current={part === 'settings' || undefined} onClick={() => goTo('settings')}><Icon d={GEAR} /></button><ExportMenu ready={saveNow} frame={() => player.current!.getCurrentFrame()} /></header>
     {part === 'board' && <Board />}{part === 'library' && <Library onBoard={toBoard} />}{part === 'settings' && <Settings onOpen={goTo} />}
     <main ref={main} className={full ? 'is-full' : undefined} inert={part !== 'film'}><div className="stage" ref={stage}>{view}</div>
-      <div className="cover" role="group" tabIndex={0} aria-label="The film. Up and down choose an item in this picture, Enter goes to its panel." onClick={(e) => (full ? player.current!.toggle() : pick(e))} onKeyDown={walk} onPointerMove={full ? undefined : hover} onPointerLeave={leave}>{!full && hoverBox && <Outline box={hoverBox} hover />}{!full && box && <Outline box={box} />}
+      <div className="cover" role="group" tabIndex={0} aria-label="The video. Up and down choose an item in this picture, Enter goes to its panel." onClick={(e) => (full ? player.current!.toggle() : pick(e))} onKeyDown={walk} onPointerMove={full ? undefined : hover} onPointerLeave={leave}>{!full && hoverBox && <Outline box={hoverBox} hover />}{!full && box && <Outline box={box} />}
         {!full && <button type="button" className="full-button" aria-label="Full screen" title="Full screen (F)" onClick={(e) => { e.stopPropagation(); fullScreen(); }}><Icon d={FULL} /></button>}</div>
       {full && <FullBar player={player} frame={useFrame} />}</main>
     <aside aria-label="Edits and notes" inert={part !== 'film'}><Splitter part="side" label="Resize the side panel" value={sizes.side} onSize={(px) => resize('side', px)} /><div className="side">
@@ -288,7 +288,7 @@ const Editor: React.FC<{ saved: Edits }> = ({ saved }) => {
       <div className="panel" hidden={chat}>
         {sound ? <><Head what={{ music: 'Music', line: 'Voice', cue: 'Effect' }[sound.kind]} name={cue ? title(cue.name) : line?.text ?? nice(edits.audio?.music?.file ?? film.song.file)} onClose={() => setSound(null)} /><AudioPanel sound={sound} onSound={setSound} onSeek={seek} edits={edits} change={change} /></>
           : scenePick ? <><Head what="Scene" name={scenePick} onClose={() => setScenePick(null)} /><ScenePanel key={scenePick} scene={scenePick} edits={edits} change={change} onScene={setScenePick} onPlay={play} />{ask}</>
-          : draft && editing ? <><Head what={empty ? 'Background' : 'Text'} name={empty ? (edits.backgrounds?.[`scene:${scene}`] ? scene : 'Whole film') : (key && edits.texts[key]?.text) ?? item!.label} onClose={() => setDraft(null)} />
+          : draft && editing ? <><Head what={empty ? 'Background' : 'Text'} name={empty ? (edits.backgrounds?.[`scene:${scene}`] ? scene : 'Whole video') : (key && edits.texts[key]?.text) ?? item!.label} onClose={() => setDraft(null)} />
             {next && <button type="button" className="link" onClick={next.go}>Not this? Choose the next item here ({next.say})</button>}
             {empty ? <BackgroundPanel key={scene} scene={scene} edits={edits} change={change} /> : <TextPanel key={`${key}/${draft.frame}`} info={item!.text!} edits={edits} outside={spot?.outside ?? false} change={change} findStart={() => film.cut.source(firstShown(key!, item!.box, draft.frame))} onPlay={play} />}{ask}</>
           : <Overview edits={edits} scene={scene} onBackground={background} onScene={() => chooseScene(scene)} onSound={setSound} />}
@@ -301,4 +301,4 @@ const Editor: React.FC<{ saved: Edits }> = ({ saved }) => {
   </div>;
 };
 const app = document.getElementById('app')!;
-loadFilm().then((saved) => createRoot(app).render(<Editor saved={saved} />), (e) => { app.textContent = `The film could not start:\n\n${e.message}`; });
+loadFilm().then((saved) => createRoot(app).render(<Editor saved={saved} />), (e) => { app.textContent = `The video could not start:\n\n${e.message}`; });

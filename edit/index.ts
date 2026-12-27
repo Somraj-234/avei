@@ -1,4 +1,4 @@
-/* Edits made in the film editor, applied while the film draws. The preview and the real render both go through here.
+/* Edits made in AVEI, applied while the film draws. The preview and the real render both go through here.
    A text is known by its original wording, so an edit survives changes to the film's code and reaches every place that shows the text. */
 import saved from 'film-edits';
 import type { CSSProperties, ReactElement, ReactNode } from 'react';

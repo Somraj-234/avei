@@ -50,7 +50,7 @@ Status: no mark = in force. ~~Struck~~ = replaced, with the reason, so nobody br
 - Any music for internal tests; ask before anything is published.
 
 ## Tools and material
-- To let the user make small fixes and pin notes on exact moments, build the film in the Film editor (this project): `node film-editor.mjs new "<title>" <preset>`. Notes for the agent are in the film's `notes/notes.json`; write a `reply` and leave `status` to the user. `edits.json` holds what the user changed by hand: never undo it.
+- To let the user make small fixes and pin notes on exact moments, build the film in AVEI (this project): `node avei.mjs new "<title>" <preset>`. Notes for the agent are in the film's `notes/notes.json`; write a `reply` and leave `status` to the user. `edits.json` holds what the user changed by hand: never undo it.
 - Stock **video** for real-world shots. Write the shot list; the user downloads it.
 - No paid tools without a yes.
 - Never `npm i` through a linked `node_modules`.

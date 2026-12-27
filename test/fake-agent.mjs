@@ -4,7 +4,7 @@ if (process.argv.includes('--input-format')) { console.log(JSON.stringify({ type
 let prompt = ''; for await (const d of process.stdin) prompt += d;
 if (process.env.FAKE_LOG) fs.appendFileSync(process.env.FAKE_LOG, `${JSON.stringify({ args: process.argv.slice(2), cwd: process.cwd(), prompt })}\n`);
 if (/Answer with JSON only/.test(prompt) || /not readable/.test(prompt)) {   // it plans a guide to test/site
-  const id = (kind, name) => { const m = [...prompt.matchAll(/^(\d+)\. (\w+) "([^"]*)"/gm)].find((x) => x[2] === kind && x[3].startsWith(name)); return m ? Number(m[1]) : null; }, n = Number(/The film has (\d+) steps/.exec(prompt)?.[1] ?? 0), show = process.env.FAKE_GUIDE ?? '';
+  const id = (kind, name) => { const m = [...prompt.matchAll(/^(\d+)\. (\w+) "([^"]*)"/gm)].find((x) => x[2] === kind && x[3].startsWith(name)); return m ? Number(m[1]) : null; }, n = Number(/The video has (\d+) steps/.exec(prompt)?.[1] ?? 0), show = process.env.FAKE_GUIDE ?? '';
   const answer = /Please sign in|"Sign in"/.test(prompt) ? { problem: 'The page asks to sign in.' } : id('button', 'Only what') !== null ? { steps: [{ do: 'close', on: id('button', 'Only what') }] }
     : n === 0 ? { title: 'How Tidy works', steps: [{ do: 'show', on: id('area', 'Week'), say: 'See your whole week', more: 'Every task has its own day.' }, { do: 'press', on: show === 'bad' ? id('button', 'Log out') : id('button', 'New task'), say: 'Add a new task', more: 'The button is at the top right.' }] }
     : show === 'bad' ? { steps: [{ do: 'press', on: id('link', 'Our blog'), say: 'Read the blog' }], done: true }

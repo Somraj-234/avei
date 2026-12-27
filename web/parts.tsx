@@ -3,8 +3,11 @@ import React from 'react';
 
 export const SITE = 'https://www.avei.space';
 export const REPO = 'https://github.com/Somraj-234/avei';
+/** what it is called where it needs the long name */
+export const NAME = 'AVEI - Agentic video editor interface';
+export const day = (date: string) => new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 export const CUE_SHEET = 'https://github.com/moguzbulbul/cue-sheet';
-export const CLONE = 'git clone https://github.com/Somraj-234/avei.git film-editor\ncd film-editor\nnode film-editor.mjs open';
+export const CLONE = 'git clone https://github.com/Somraj-234/avei.git\ncd avei\nnode avei.mjs open';
 
 export const Icon: React.FC<{ d: string; solid?: boolean }> = ({ d, solid }) => <svg className={solid ? 'icon is-solid' : 'icon'} viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d={d} /></svg>;
 export const ICONS = {
@@ -23,16 +26,16 @@ const Header: React.FC = () => <header className="top"><div className="wrap top-
   <nav aria-label="Main"><a href="/#features">Features</a><a href="/#demo">Demo</a><a href="/docs/">Docs</a><a href="/blog/">Blog</a></nav>
   <div className="top-end"><ThemeButton /><Star short /><Open className="button is-strong">Open the editor</Open></div>
 </div></header>;
-const Footer: React.FC = () => <footer className="foot"><div className="wrap">
+const Footer: React.FC<{ updated?: string }> = ({ updated }) => <footer className="foot"><div className="wrap">
   <div className="foot-links">
-    <p>A video editor for people who work with an AI agent. Free, open source, and on your own computer.</p>
+    <p>{NAME}. Free, open source, and on your own computer.</p>
     <nav aria-label="Product"><h2>Product</h2><a href="/#features">Features</a><a href="/#demo">Demo</a><a href="/#start">Get it</a></nav>
-    <nav aria-label="Learn"><h2>Learn</h2><a href="/docs/">Docs</a><a href="/blog/">Blog</a><a href="/docs/#questions">Questions</a></nav>
+    <nav aria-label="Learn"><h2>Learn</h2><a href="/docs/">Docs</a><a href="/blog/">Blog</a><a href="/#questions">Questions</a></nav>
     <nav aria-label="Project"><h2>Project</h2><a href={REPO}>GitHub</a><a href={`${REPO}/issues`}>Report a problem</a><a href={`${REPO}/blob/main/LICENSE`}>MIT licence</a></nav>
-    <nav aria-label="For agents"><h2>For agents</h2><a href="/llms.txt">llms.txt</a><a href="/agents.md">agents.md</a><a href="/avei.json">avei.json</a></nav>
+    <nav aria-label="For agents"><h2>For agents</h2><a href="/llms.txt">llms.txt</a><a href="/agents.md">agents.md</a><a href="/avei.jsonld">avei.jsonld</a></nav>
   </div>
   <svg className="giant" viewBox="0 0 1240 424" role="img" aria-label="AVEI"><text x="-18" y="418">AVEI</text><circle cx="1184" cy="364" r="54" /></svg>
-  <p className="fine">Built with <a href="https://www.remotion.dev">Remotion</a>, which is free for individuals and companies of up to 3 people. Not connected to Remotion, Anthropic, OpenAI, Google or ElevenLabs.</p>
+  <p className="fine">Built with <a href="https://www.remotion.dev">Remotion</a>, which is free for individuals, non-profit organisations and companies with up to 3 employees. Not connected to Remotion, Anthropic, OpenAI, Google or ElevenLabs.{updated && <> Updated <time dateTime={updated}>{day(updated)}</time>.</>}</p>
 </div></footer>;
 /** the page that finds the editor on the visitor's own computer and shows it; site.js does the looking */
 export const EditorPage: React.FC = () => <div className="finder" data-finder>
@@ -46,22 +49,23 @@ export const EditorPage: React.FC = () => <div className="finder" data-finder>
   <div className="finder-row"><button type="button" className="button is-main" data-again hidden>Try again</button><a className="button" data-direct href="http://localhost:4600">Open it in this tab</a><a className="button" href="/">Back to the website</a></div>
 </div>;
 
-export type PageInfo = { path: string; title: string; description: string; type?: 'website' | 'article'; /** only the content, no header and footer */ bare?: boolean; data: object[] };
+export type PageInfo = { path: string; title: string; description: string; type?: 'website' | 'article'; /** the day its text last changed. Search engines and AI tools read it, so keep it true */ updated?: string; /** only the content, no header and footer */ bare?: boolean; data: object[] };
 export const Page: React.FC<{ info: PageInfo; css: string; script: string; children: React.ReactNode }> = ({ info, css, script, children }) => <html lang="en">
   <head>
     <meta charSet="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{info.title}</title><meta name="description" content={info.description} />
     <link rel="canonical" href={SITE + info.path} />
     <meta property="og:type" content={info.type ?? 'website'} /><meta property="og:site_name" content="AVEI" /><meta property="og:title" content={info.title} /><meta property="og:description" content={info.description} /><meta property="og:url" content={SITE + info.path} />
+    {info.updated && <meta property="og:updated_time" content={info.updated} />}
     <meta property="og:image" content={`${SITE}/og.png`} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content="The name AVEI with a playhead through it: solid letters on the left, outlines on the right" /><meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#f4f4f2" media="(prefers-color-scheme: light)" /><meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" /><link rel="apple-touch-icon" href="/icon.png" />
-    <link rel="alternate" type="application/json" href="/avei.json" title="Facts about AVEI" /><link rel="alternate" type="text/plain" href="/llms.txt" title="AVEI for language models" />
+    <link rel="alternate" type="application/ld+json" href="/avei.jsonld" title="Facts about AVEI" /><link rel="alternate" type="text/plain" href="/llms.txt" title="AVEI for language models" />
     <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js');try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}" }} />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/open-runde-500.woff2" crossOrigin="" /><link rel="preload" as="font" type="font/woff2" href="/fonts/open-runde-400.woff2" crossOrigin="" />
     <style dangerouslySetInnerHTML={{ __html: css }} />
     <script type="module" src={script} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@graph': info.data }).replace(/</g, '\\u003c') }} />
   </head>
-  {info.bare ? <body><main id="main">{children}</main></body> : <body><a className="skip" href="#main">Skip to the content</a><Header /><main id="main">{children}</main><Footer /></body>}
+  {info.bare ? <body><main id="main">{children}</main></body> : <body><a className="skip" href="#main">Skip to the content</a><Header /><main id="main">{children}</main><Footer updated={info.updated} /></body>}
 </html>;

@@ -16,15 +16,15 @@ export const ExportMenu: React.FC<{ ready: () => Promise<unknown>; frame: () => 
   const show = (file: string) => void api.show(file).catch((e) => setProblem(e.message));
   return <><button type="button" className="primary" popoverTarget="export">{working ? `Exporting ${pct}%` : 'Export'}</button>
     <div id="export" className="menu export" popover="auto">
-      <h2>Export the film</h2>
+      <h2>Export the video</h2>
       {working ? <>
         <Bar label="Export" pct={job!.state === 'preparing' ? undefined : pct} />
-        <p className="empty" role="status">{{ preparing: 'Getting the film ready…', drawing: `Drawing the film, ${pct}%${left ? `. About ${time(left)} left` : ''}`, sound: 'Finishing the sound…' }[job!.state as 'drawing']}</p>
+        <p className="empty" role="status">{{ preparing: 'Getting the video ready…', drawing: `Drawing the video, ${pct}%${left ? `. About ${time(left)} left` : ''}`, sound: 'Finishing the sound…' }[job!.state as 'drawing']}</p>
         <div className="actions"><button type="button" className="second" onClick={() => void api.stopExport().then(look)}>Stop</button></div>
       </> : <>
         <div className="modes"><button type="button" aria-pressed={quality === 'full'} onClick={() => setQuality('full')}>Full quality</button><button type="button" aria-pressed={quality === 'draft'} onClick={() => setQuality('draft')}>Quick look</button></div>
         <p className="empty">{quality === 'full' ? 'MP4, 1920 × 1080, best quality.' : 'MP4, 960 × 540. Smaller and rougher, to check it fast.'} Always a new file; older ones stay.</p>
-        {job?.state === 'done' && job.file && <div className="done"><video key={job.file} src={plainUrl(`/out/${job.file}`)} controls preload="metadata" aria-label="The exported film" /><p>{job.file} is ready. It took {time(job.seconds ?? 0)}.</p><button type="button" className="link" onClick={() => show(job.file!)}>Show it in its folder</button></div>}
+        {job?.state === 'done' && job.file && <div className="done"><video key={job.file} src={plainUrl(`/out/${job.file}`)} controls preload="metadata" aria-label="The exported video" /><p>{job.file} is ready. It took {time(job.seconds ?? 0)}.</p><button type="button" className="link" onClick={() => show(job.file!)}>Show it in its folder</button></div>}
         {job?.state === 'failed' && <p className="error" role="alert">The export stopped: {job.error}</p>}
         {job?.state === 'stopped' && <p className="empty">You stopped the export. No file was made.</p>}
         <div className="actions"><button type="button" className="primary" onClick={() => void go()}>{quality === 'full' ? 'Make the video' : 'Make a quick look'}</button></div>

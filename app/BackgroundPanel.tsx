@@ -23,7 +23,7 @@ export const BackgroundPanel: React.FC<{ scene: string; edits: Edits; change: (n
     <Slider label={label} min={min} max={max} step={step} value={((b[field] as number | undefined) ?? first) * unit} onChange={(n) => set({ [field]: n / unit })} />;
   return <>
     <Dial>
-      <SelectControl label="Use for" value={forScene ? 'scene' : 'film'} options={[{ value: 'film', label: 'Film' }, { value: 'scene', label: 'Scene' }]} onChange={(v) => setForScene(v === 'scene')} />
+      <SelectControl label="Use for" value={forScene ? 'scene' : 'film'} options={[{ value: 'film', label: 'Video' }, { value: 'scene', label: 'Scene' }]} onChange={(v) => setForScene(v === 'scene')} />
       <ColorControl label="Colour" value={color} allowGradient={false} onChange={(c) => set({ color: toHex(c).slice(0, 7) })} />
       <More title="Picture or SVG" changed={Boolean(b.image)}>
         <ImageControl key={files.join()} label="Picture" value={b.image ? PATH + b.image : ''} options={files.map((f) => ({ value: PATH + f, label: f }))} onChange={(v) => void pickImage(v)} />
@@ -42,7 +42,7 @@ export const BackgroundPanel: React.FC<{ scene: string; edits: Edits; change: (n
       {all[key] && <ButtonGroup buttons={[{ label: forScene ? 'Remove this scene’s background' : 'Reset the background', onClick: () => setProblem(change(withBackground(edits, key, null), `${key}/reset`) ?? '') }]} />}
     </Dial>
     {problem && <p className="error" role="alert">{problem}</p>}
-    {light(color) < 0.3 && <p className="error" role="status">The film’s captions are dark, so they are hard to read on this colour.</p>}
+    {light(color) < 0.3 && <p className="error" role="status">The video’s captions are dark, so they are hard to read on this colour.</p>}
     <p className="empty">{forScene ? `Only the scene “${scene}” uses this.` : 'Every scene without its own background uses this.'}</p>
   </>;
 };

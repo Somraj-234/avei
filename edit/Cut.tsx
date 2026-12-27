@@ -1,4 +1,4 @@
-/* The order of the scenes and how each one comes in, as chosen in the film editor.
+/* The order of the scenes and how each one comes in, as chosen in AVEI.
    Source time = the film as it was made. Film time = what the viewer sees. Without changes the two are the same and the film is drawn exactly as before. */
 import React, { createContext, useContext } from 'react';
 import { Easing, Freeze, Sequence, useCurrentFrame, useVideoConfig } from 'remotion';

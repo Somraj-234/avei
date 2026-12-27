@@ -13,7 +13,7 @@ export const AddTemplate: React.FC<{ dialog: React.RefObject<HTMLDialogElement |
   return <dialog ref={dialog} className="add-template" aria-labelledby={`${id}-title`} onClose={() => { setFrom(''); setChoose(undefined); setProblem(''); }}>
     <form onSubmit={(e) => { e.preventDefault(); if (from.trim() && !busy) void add(); }}>
       <h2 id={`${id}-title`}>Add a template</h2>
-      <p className="about">Use a video skill someone shared, or one you already have. Your agent follows it in every film you start from it.</p>
+      <p className="about">Use a video skill someone shared, or one you already have. Your agent follows it in every video you start from it.</p>
       <label htmlFor={`${id}-from`}>GitHub link or skill name</label><input id={`${id}-from`} type="text" list={`${id}-mine`} autoComplete="off" spellCheck={false} value={from} onChange={(e) => { setFrom(e.target.value); setChoose(undefined); }} placeholder="https://github.com/name/skill" autoFocus />
       <datalist id={`${id}-mine`}>{mine.map((n) => <option key={n} value={n} />)}</datalist>
       {choose && <><h3>This repository has {choose.length} skills. Which one?</h3><ul className="choices">{choose.map((c) => <li key={c.path}><button type="button" disabled={Boolean(busy)} aria-busy={busy === c.path} onClick={() => void add(c.path)}><strong>{c.title}</strong><span>{c.text}</span></button></li>)}</ul></>}

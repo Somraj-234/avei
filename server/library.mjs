@@ -20,8 +20,8 @@ const firstText = (md) => plain((md.replace(/^---[\s\S]*?\n---/, '').split('\n')
 const skills = () => [...files(VIDEO).filter((f) => path.basename(f) === 'SKILL.md').map((f) => item(f, { title: 'video-editor', group: 'Default' })), ...templates().map((t) => item(path.join(t.path, 'SKILL.md'), { title: t.title, group: 'Added by you', template: t.id, source: t.source }))];
 const references = () => [
   ...files(path.join(TASTE, 'references/lookbook')).map((f) => item(f, { title: path.basename(f, path.extname(f)).replace(/^\w+\d-|-/g, ' ').trim(), group: 'Lookbook' })),
-  ...files(path.join(TASTE, 'references/films')).map((f) => item(f, { title: heading(read(f)) || path.basename(f), text: firstText(read(f)), group: 'Films we studied' })),
-  ...[path.join(TASTE, 'references'), path.join(VIDEO, 'references'), path.join(SKILLS, 'sound-engineer/references')].flatMap((d) => files(d)).filter((f) => f.endsWith('.md') && !/(glossary|resources)\.md$/.test(f)).map((f) => item(f, { title: heading(read(f)) || path.basename(f), text: firstText(read(f)), group: 'How we make films' })),
+  ...files(path.join(TASTE, 'references/films')).map((f) => item(f, { title: heading(read(f)) || path.basename(f), text: firstText(read(f)), group: 'Videos we studied' })),
+  ...[path.join(TASTE, 'references'), path.join(VIDEO, 'references'), path.join(SKILLS, 'sound-engineer/references')].flatMap((d) => files(d)).filter((f) => f.endsWith('.md') && !/(glossary|resources)\.md$/.test(f)).map((f) => item(f, { title: heading(read(f)) || path.basename(f), text: firstText(read(f)), group: 'How we make videos' })),
 ];
 /** every "- " line under a "## " heading, with the lines that belong to it */
 const bullets = (md) => {
