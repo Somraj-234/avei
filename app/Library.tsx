@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AddTemplate } from './AddTemplate';
 import { api, type LibraryItem } from './notes';
 
 const TABS = [['skills', 'Skills'], ['references', 'References'], ['resources', 'Resources'], ['assets', 'Assets'], ['glossary', 'Glossary'], ['storyboards', 'Storyboards']];
@@ -37,7 +38,7 @@ const FontPage: React.FC<{ item: LibraryItem }> = ({ item }) => {
 
 export const Library: React.FC<{ onBoard: (i: LibraryItem) => Promise<void> }> = ({ onBoard }) => {
   const [tab, setTab] = useState(() => localStorage.getItem('library') ?? 'assets'), [items, setItems] = useState<LibraryItem[] | null>(seen.get(tab) ?? null), [find, setFind] = useState(''), [open, setOpen] = useState<LibraryItem | null>(null), [problem, setProblem] = useState(''), [added, setAdded] = useState<string[]>([]), [copied, setCopied] = useState(false);
-  const shelf = useRef<HTMLElement>(null), name = TABS.find(([id]) => id === tab)![1], alone = tab === 'skills';   // one skill: straight to the page
+  const shelf = useRef<HTMLElement>(null), name = TABS.find(([id]) => id === tab)![1], alone = tab === 'skills', adding = useRef<HTMLDialogElement>(null);   // skills open in their own row, not at the side
   useEffect(() => {
     let on = true; setItems(seen.get(tab) ?? null); setOpen(null); setProblem(''); setFind(''); localStorage.setItem('library', tab); shelf.current?.scrollTo(0, 0);
     api.library(tab).then((l) => { seen.set(tab, l); if (on) { setItems(l); if (tab === 'skills') setOpen(l[0] ?? null); } }, (e) => on && setProblem(e.message));
@@ -63,10 +64,16 @@ export const Library: React.FC<{ onBoard: (i: LibraryItem) => Promise<void> }> =
   };
   const detail = (i: LibraryItem) => <article className="reader" aria-label={i.title}>
     <header className="reader-head"><h2 title={i.title}>{i.title}</h2><button type="button" className="second" disabled={added.includes(i.id)} onClick={() => void add(i)}>{added.includes(i.id) ? 'On the board' : 'Put on the board'}</button>{i.path && <button type="button" className="quiet" onClick={() => void copy(i)} title={i.path}>{copied ? 'Copied' : 'Copy path'}</button>}
-      {!alone && <button type="button" className="icon-button" aria-label="Close" title="Close (Esc)" onClick={close}><Icon d="M5 5l10 10M15 5L5 15" /></button>}</header>
+      <button type="button" className="icon-button" aria-label="Close" title="Close (Esc)" onClick={close}><Icon d="M5 5l10 10M15 5L5 15" /></button></header>
     {i.kind === 'page' ? <iframe key={i.id + dark} title={i.title} src={src(i)} sandbox="allow-scripts allow-popups" /> : i.kind === 'image' ? <div className="reader-media"><img src={src(i)} alt={i.title} /></div> : i.kind === 'video' ? <div className="reader-media"><video src={src(i)} controls /></div>
       : i.kind === 'font' ? <FontPage key={i.id} item={i} /> : <div className="reader-text"><p>{i.text}</p>{i.url && <p><a href={i.url} target="_blank" rel="noreferrer">{i.url}</a></p>}</div>}
   </article>;
+  const again = (id?: string) => void api.library('skills').then((l) => { seen.set('skills', l); setItems(l); setOpen(l.find((i) => (id ? i.template === id : !i.template)) ?? null); setProblem(''); }, (e) => setProblem(e.message));
+  const drop = async (i: LibraryItem) => { if (!confirm(`Remove “${i.title}” from your templates? Films you made with it stay.`)) return; try { await api.removeTemplate(i.template!); again(); } catch (e) { setProblem((e as Error).message); } };
+  const skill = (i: LibraryItem) => { const on = open?.id === i.id; return <li key={i.id} className={on ? 'is-open' : undefined}>
+    <div className="skill-head"><h2><button type="button" data-item={i.id} aria-expanded={on} onClick={() => setOpen(on ? null : i)}><Icon d="M8 5l5 5-5 5" />{i.title}</button></h2><span className="tag">{i.group}</span>{i.source && <a href={`https://github.com/${i.source.split('/').slice(0, 2).join('/')}`} target="_blank" rel="noreferrer">{i.source.split('/').slice(0, 2).join('/')}</a>}
+      {on && <div className="skill-tools"><button type="button" className="quiet" disabled={added.includes(i.id)} onClick={() => void add(i)}>{added.includes(i.id) ? 'On the board' : 'Put on the board'}</button><button type="button" className="quiet" onClick={() => void copy(i)} title={i.path}>{copied ? 'Copied' : 'Copy path'}</button>{i.template && <button type="button" className="quiet" onClick={() => void drop(i)}>Remove</button>}</div>}</div>
+    {on && <iframe key={i.id + dark} title={i.title} src={src(i)} sandbox="allow-scripts allow-popups" />}</li>; };
   const row = (i: LibraryItem) => i.kind === 'sound' ? <SoundCard key={i.id} item={i} added={added.includes(i.id)} onAdd={() => void add(i)} />
     : <li key={i.id}><button type="button" data-item={i.id} aria-pressed={open?.id === i.id} onClick={() => setOpen(i)}>
       {i.kind === 'image' && <span className="thumb"><img src={src(i)} alt="" loading="lazy" /></span>}{i.kind === 'font' && <span className="thumb"><FontLetters item={i} /></span>}
@@ -74,12 +81,14 @@ export const Library: React.FC<{ onBoard: (i: LibraryItem) => Promise<void> }> =
   const look = (list: LibraryItem[]) => (list.some((i) => i.kind === 'image' || i.kind === 'font') ? 'tiles' : list[0].kind === 'sound' ? 'sounds' : 'lines');
   return <div className={`library${alone ? ' is-alone' : ''}`} onKeyDown={keys}>
     <nav aria-label="Library"><ul>{TABS.map(([id, label]) => <li key={id}><button type="button" aria-current={tab === id || undefined} onClick={() => setTab(id)}>{label}</button></li>)}</ul></nav>
-    {alone ? problem ? <p className="error" role="alert">{problem}</p> : items?.length === 0 && <p className="empty">No video editor skill on this computer. If your agent has one in <code>~/.claude/skills/video-editor</code>, it is shown here.</p> : <section ref={shelf} aria-label={name} className={`shelf${open ? ' has-open' : ''}`}><div className="shelf-head"><h1>{name}</h1><label className="sr" htmlFor="find">Search</label><input id="find" type="search" value={find} placeholder={`Search ${name.toLowerCase()}`} onChange={(e) => setFind(e.target.value)} /></div>
+    {alone ? <section ref={shelf} aria-label={name} className="shelf is-skills"><div className="shelf-head"><h1>{name}</h1><button type="button" className="second" onClick={() => adding.current?.showModal()}>Add a template</button></div>
+      <p className="empty">The default skill knows how films are made here. A skill you add becomes a template for new films.</p>{problem && <p className="error" role="alert">{problem}</p>}
+      <ul className="skills">{items?.map(skill)}</ul><AddTemplate dialog={adding} onAdded={again} /></section> : <section ref={shelf} aria-label={name} className={`shelf${open ? ' has-open' : ''}`}><div className="shelf-head"><h1>{name}</h1><label className="sr" htmlFor="find">Search</label><input id="find" type="search" value={find} placeholder={`Search ${name.toLowerCase()}`} onChange={(e) => setFind(e.target.value)} /></div>
       {problem && <p className="error" role="alert">{problem}</p>}
       {items === null && !problem && <p className="empty spins wait" role="status">Loading…</p>}
       {items && groups.length === 0 && <p className="empty">{find ? `Nothing matches “${find}”.` : 'Nothing here yet.'}</p>}
       {groups.map(([group, list]) => <section key={group} className="group"><h2>{group} <span className="count">{list.length}</span></h2><ul className={look(list)}>{list.map(row)}</ul></section>)}
     </section>}
-    {open && detail(open)}
+    {open && !alone && detail(open)}
   </div>;
 };

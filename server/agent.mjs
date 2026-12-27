@@ -4,18 +4,18 @@ import path from 'node:path';
 import { provider } from './needs.mjs';
 
 const file = (f) => path.basename(String(f ?? ''));
-const DOING = { Edit: (i) => `Changing ${file(i.file_path)}`, Write: (i) => `Writing ${file(i.file_path)}`, Read: (i) => `Looking at ${file(i.file_path)}`, Grep: () => 'Searching the film', Glob: () => 'Searching the film', Bash: (i) => i.description ?? 'Running a command', PowerShell: (i) => i.description ?? 'Running a command' };
+const DOING = { Edit: (i) => `Changing ${file(i.file_path)}`, Write: (i) => `Writing ${file(i.file_path)}`, Read: (i) => `Looking at ${file(i.file_path)}`, Grep: () => 'Searching the film', Glob: () => 'Searching the film', Bash: (i) => i.description ?? 'Running a command', PowerShell: (i) => i.description ?? 'Running a command', WebFetch: () => 'Reading a website', WebSearch: () => 'Searching the web' };
 const rule = (dir) => `Edit(//${dir.replaceAll('\\', '/').replace(/^(\w):/, (_, d) => d.toLowerCase())}/**)`;
 const KINDS = {
   claude: {
-    // --restricted: no commands, no web, and files only inside the film's folder. The extra folders (skills) can be read, not changed
-    edit: ({ session, read, model, effort }) => ['--restricted', '--permission-mode', 'acceptEdits', ...(model ? ['--model', model] : []), ...(effort ? ['--effort', effort] : []), ...read.flatMap((d) => ['--add-dir', d]), ...(read.length ? ['--disallowedTools', ...read.map(rule)] : []), ...(session ? ['--resume', session] : [])],
+    // --restricted: no commands, and files only inside the film's folder. The extra folders (skills) can be read, not changed. Only "full" goes without it; nothing is published in any of them
+    edit: ({ session, read, model, effort, access }) => [...(access === 'full' ? ['--setting-sources', '', '--permission-mode', 'bypassPermissions'] : ['--restricted', '--permission-mode', 'acceptEdits', ...(access === 'web' ? ['--tools', 'Read,Edit,Write,Glob,Grep,WebSearch,WebFetch', '--allowedTools', 'WebSearch', 'WebFetch'] : [])]), ...(model ? ['--model', model] : []), ...(effort ? ['--effort', effort] : []), ...read.flatMap((d) => ['--add-dir', d]), '--disallowedTools', 'mcp__claude-artifacts', ...read.map(rule), ...(session ? ['--resume', session] : [])],
     install: () => ['--setting-sources', '', '--permission-mode', 'dontAsk', '--allowedTools', ...['npm install', 'winget install', 'brew install'].flatMap((c) => [`Bash(${c} *)`, `PowerShell(${c} *)`])],
     args: (more) => ['-p', '--output-format', 'stream-json', '--verbose', '--strict-mcp-config', ...more],
     read: (e) => (e.type === 'system' && e.model ? { model: e.model } : e.type === 'result' ? { session: e.session_id, text: e.result, bad: e.is_error ? e.result ?? e.errors?.[0] ?? e.subtype : null, end: true } : e.type === 'assistant' ? { step: e.message.content.map((c) => (c.type === 'tool_use' ? DOING[c.name]?.(c.input) : null)).filter(Boolean).at(-1) } : {}),
   },
   codex: {
-    edit: ({ session, cwd }) => ['--sandbox', 'workspace-write', '-C', cwd, ...(session ? ['resume', session] : []), '-'],
+    edit: ({ session, cwd, access }) => ['--sandbox', access === 'full' ? 'danger-full-access' : 'workspace-write', '-c', `web_search=${access === 'film' ? 'disabled' : 'live'}`, '-C', cwd, ...(session ? ['resume', session] : []), '-'],
     args: (more) => ['exec', '--json', '--skip-git-repo-check', ...more],
     read: (e) => (e.type === 'thread.started' ? { session: e.thread_id } : e.type === 'turn.completed' ? { end: true } : /failed|error/.test(e.type) ? { bad: e.error?.message ?? e.message ?? 'Codex stopped', end: true } : e.type === 'item.completed' && e.item?.type === 'agent_message' ? { text: e.item.text } : e.type === 'item.started' ? { step: e.item?.type === 'file_change' ? 'Changing the film' : 'Looking at the film' } : {}),
   },
@@ -39,10 +39,10 @@ export const models = () => {
     child.stdin.write(`${JSON.stringify({ type: 'control_request', request_id: '1', request: { subtype: 'initialize' } })}\n`);
   }));
 };
-/** one run. Gives { done, stop }; done becomes { text, session, model } or fails with a plain reason */
-export const runAgent = ({ kind, prompt, cwd, session = null, read = [], model, effort, onStep = () => undefined }) => {
+/** one run. access: see ACCESS; the smallest one if nothing is said. Gives { done, stop }; done becomes { text, session, model } or fails with a plain reason */
+export const runAgent = ({ kind, prompt, cwd, session = null, read = [], access = 'film', model, effort, onStep = () => undefined }) => {
   const p = provider(), how = KINDS[p?.id]; if (!how?.[kind]) throw new Error('No agent on this computer can do this.');
-  const args = how.args(how[kind]({ session, read, cwd, model, effort }));
+  const args = how.args(how[kind]({ session, read, access, cwd, model, effort }));
   const child = start(p, args, cwd);
   let rest = '', wrong = '', stopped = false; const out = { text: '', session };
   const done = new Promise((r, no) => {

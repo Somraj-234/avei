@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { F, FILMS, HttpError, ROOT } from './films.mjs';
 import { readFont } from './font.mjs';
+import { templates } from './skills.mjs';
 
 const MINE = path.join(os.homedir(), '.claude/skills'), SKILLS = process.env.SKILLS_DIR ?? (fs.existsSync(path.join(MINE, 'video-editor')) ? MINE : path.join(ROOT, 'skills')), VIDEO = path.join(SKILLS, 'video-editor'), TASTE = path.join(SKILLS, 'video-taste');
 const KIND = { md: 'page', html: 'page', json: 'page', tsx: 'page', png: 'image', jpg: 'image', jpeg: 'image', webp: 'image', svg: 'image', gif: 'image', mp3: 'sound', wav: 'sound', m4a: 'sound', ogg: 'sound', mp4: 'video', webm: 'video', woff2: 'font', woff: 'font', ttf: 'font', otf: 'font' };
@@ -16,7 +17,7 @@ const plain = (s) => s.replace(/\*\*|`/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, 
 const heading = (md) => plain(/^#\s+(.+)$/m.exec(md)?.[1] ?? '');
 const firstText = (md) => plain((md.replace(/^---[\s\S]*?\n---/, '').split('\n').find((l) => /^[\p{L}*`"“]/u.test(l)) ?? '').slice(0, 220));
 
-const skills = () => files(VIDEO).filter((f) => path.basename(f) === 'SKILL.md').map((f) => item(f, { title: 'video-editor', group: 'Skill' }));
+const skills = () => [...files(VIDEO).filter((f) => path.basename(f) === 'SKILL.md').map((f) => item(f, { title: 'video-editor', group: 'Default' })), ...templates().map((t) => item(path.join(t.path, 'SKILL.md'), { title: t.title, group: 'Added by you', template: t.id, source: t.source }))];
 const references = () => [
   ...files(path.join(TASTE, 'references/lookbook')).map((f) => item(f, { title: path.basename(f, path.extname(f)).replace(/^\w+\d-|-/g, ' ').trim(), group: 'Lookbook' })),
   ...files(path.join(TASTE, 'references/films')).map((f) => item(f, { title: heading(read(f)) || path.basename(f), text: firstText(read(f)), group: 'Films we studied' })),

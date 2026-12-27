@@ -6,7 +6,7 @@ import { chromium } from 'playwright-core';
 
 export const ROOT = path.dirname(import.meta.dirname);
 export const begin = async (port, env = {}) => {
-  const films = path.join(ROOT, `.test-${port}`), url = `http://localhost:${port}`, sample = path.join(films, 'sample'), errors = [];
+  const films = env.FILMS_DIR ?? path.join(ROOT, `.test-${port}`), url = `http://localhost:${port}`, sample = path.join(films, 'sample'), errors = [];
   fs.rmSync(films, { recursive: true, force: true });
   for (const from of ['presets/shared', 'presets/calm', 'presets/house', 'test/film']) fs.cpSync(path.join(ROOT, from), sample, { recursive: true });
   fs.cpSync(path.join(ROOT, 'app/fonts'), path.join(sample, 'public/fonts'), { recursive: true }); fs.mkdirSync(path.join(sample, 'public/vo')); fs.mkdirSync(path.join(sample, 'storyboard')); fs.writeFileSync(path.join(sample, 'storyboard/first-idea.html'), '<!doctype html><title>First idea</title><h1>First idea</h1>');

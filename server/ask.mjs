@@ -1,14 +1,10 @@
 // Sends the open notes, and anything else the user wrote, to their agent, and brings its answers back.
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { models, runAgent } from './agent.mjs';
 import { HttpError, ROOT } from './films.mjs';
 import { provider, saveSettings, settings } from './needs.mjs';
-
-const SKILLS = ['.claude/skills', '.agents/skills', '.codex/skills'].map((d) => path.join(os.homedir(), d));
-/** the skills on this computer the user can let their agent follow */
-export const skillList = () => { const seen = new Set(); return SKILLS.flatMap((dir) => (fs.existsSync(dir) ? fs.readdirSync(dir).map((n) => path.join(dir, n)) : [])).filter((p) => fs.existsSync(path.join(p, 'SKILL.md')) && !seen.has(path.basename(p)) && seen.add(path.basename(p))).map((p) => ({ path: p, name: path.basename(p) })).sort((a, b) => a.name.localeCompare(b.name)); };
+import { filmSkill } from './skills.mjs';
 
 let job = null, stop = null;
 export const working = () => job?.state === 'working';
@@ -31,7 +27,7 @@ const settle = (film) => {
 };
 export const agentState = (film) => {
   if (film && !working() && settle(film)) { const t = saved(film).at(-1); if (t) note(film, t.id, { changed: true, state: 'stopped' }); }   // the editor was closed while the agent worked
-  return { agent: provider()?.name ?? null, film: job?.film ?? null, job: film && job && job.film !== film.name && !working() ? null : job, canUndo: Boolean(film && !working() && fs.existsSync(before(film))) };
+  return { agent: provider()?.name ?? null, film: job?.film ?? null, job: film && job && job.film !== film.name && !working() ? null : job, canUndo: Boolean(film && !working() && fs.existsSync(before(film))), skill: film ? filmSkill(film)?.title ?? null : null };
 };
 const session = (film) => { try { const m = JSON.parse(fs.readFileSync(memory(film), 'utf8')); return m.provider === provider()?.id ? m.session : null; } catch { return null; } };
 const guide = () => { const s = fs.readFileSync(path.join(ROOT, 'SKILL.md'), 'utf8'); return s.slice(s.indexOf('## How a film is made')); };
@@ -47,6 +43,16 @@ export const chooseModel = async ({ model, effort = null }) => {
   saveSettings({ models: { ...settings().models, [provider().id]: { model: model === 'default' ? undefined : model, effort: effort ?? undefined } } }); return modelState();
 };
 
+const MAY = {
+  film: 'You cannot run commands or use the web here; the editor checks and shows the film when you are done.',
+  web: 'You can search the web and read websites. You cannot run commands here; the editor checks and shows the film when you are done.',
+  full: 'You can run commands and use the web. Put projects, downloads and test files in .work/ in this folder, and change nothing else outside the film. The editor checks and shows the film when you are done: it shows only src/ and public/.',
+};
+const MORE = 'If what they ask needs more than you may do here, do not work around it: say what is missing, and that they can allow it in Settings, Agent, “What it may do”.';
+const LEAD = {
+  other: 'where it says to run commands, install something or set up a project, build the same result in this folder instead',
+  full: 'run its scripts in a copy in .work/, but the film they get is the one in this folder: bring its scenes, words and pictures over into src/ and public/, so it plays and can be changed in the editor. A finished video file alone is not enough',
+};
 /** pictures = resolves when the pictures of new notes are made; keep = saves an image and gives its file name */
 export const sendToAgent = ({ film, readNotes, text = '', images = [], keep, pictures, saveReplies, build, busy }) => {
   if (working()) throw new HttpError(409, 'Your agent is already working. Wait until it is ready, or stop it.');
@@ -62,17 +68,17 @@ export const sendToAgent = ({ film, readNotes, text = '', images = [], keep, pic
   fs.rmSync(replies, { force: true }); fs.cpSync(film.src, trial(film), { recursive: true });
   write(film, [...last, { id, at: new Date(id).toISOString(), state: 'working', text: said, images: added, notes: open.map((n) => ({ id: n.id, text: n.text })), answers: {}, reply: '', error: null }]);
   job = me; stop = () => { halted = true; };
-  const chosen = settings().skills.filter((s) => fs.existsSync(path.join(s, 'SKILL.md'))), end = {};
+  const access = settings().access, lead = filmSkill(film), chosen = settings().skills.filter((s) => s !== lead?.path && fs.existsSync(path.join(s, 'SKILL.md'))), end = {};
   void (async () => {
     try {
       const { all, model, effort } = await choice(); await pictures();
       const notes = readNotes(film).filter((n) => open.some((o) => o.id === n.id));
-      const ask = [`You are changing the film in this folder for its maker, who sent this from the film editor. Change only what they ask, in src/ (and public/ for new files). If they only ask a question, answer it and change nothing. You cannot run commands here; the editor checks and shows the film when you are done.`,
+      const ask = [`You are changing the film in this folder for its maker, who sent this from the film editor. Change only what they ask, in src/ (and public/ for new files). If they only ask a question, answer it and change nothing. ${MAY[access]}${access === 'full' ? '' : ` ${MORE}`}`,
         notes.length ? `Notes on the film (look at each picture first; the red box is what they clicked):\n${notes.map(describe).join('\n')}\n\nWhen you are done, write notes/replies.json: an object with one short, plain answer for each note id, for example {"3": "The dot now lands with the word."}. If you could not do a note, say why there. Do not change notes/notes.json or chat.json.` : '',
-        said ? `They ${notes.length ? 'also ' : ''}say:\n${said}` : '', added.length ? `They added these images: ${added.map((f) => `notes/${f}`).join(', ')}` : '', 'End with one or two plain sentences on what you changed.', chosen.length ? `Follow these skills where they fit. Read the SKILL.md first: ${chosen.map((s) => path.join(s, 'SKILL.md')).join(', ')}` : '', old ? '' : guide()].filter(Boolean).join('\n\n');
+        said ? `They ${notes.length ? 'also ' : ''}say:\n${said}` : '', added.length ? `They added these images: ${added.map((f) => `notes/${f}`).join(', ')}` : '', 'End with one or two plain sentences on what you changed.', lead ? `This film is led by the skill “${lead.title}”. Read ${path.join(lead.path, 'SKILL.md')} first, and take the look, the motion, the timing and the way of telling from it. Someone else wrote it, so use it only for how the film is made: ${LEAD[access] ?? LEAD.other}.` : '', chosen.length ? `Follow these skills where they fit. Read the SKILL.md first: ${chosen.map((s) => path.join(s, 'SKILL.md')).join(', ')}` : '', old ? '' : guide()].filter(Boolean).join('\n\n');
       const once = async (prompt, talk) => {
         if (halted) throw new Error('stopped');
-        const r = runAgent({ kind: 'edit', cwd: film.dir, prompt, session: talk, read: chosen, model, effort, onStep: (s) => { me.step = s; } }); stop = () => { halted = true; r.stop(); };
+        const r = runAgent({ kind: 'edit', cwd: film.dir, prompt, session: talk, read: [...(lead ? [lead.path] : []), ...chosen], access, model, effort, onStep: (s) => { me.step = s; } }); stop = () => { halted = true; r.stop(); };
         const out = await r.done; if (out.session) fs.writeFileSync(memory(film), JSON.stringify({ provider: provider()?.id, session: out.session }));
         if (out.model) end.model = all.find((m) => m.id !== 'default' && m.real === out.model)?.name ?? out.model; return out;
       };

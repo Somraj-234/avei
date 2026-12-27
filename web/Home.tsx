@@ -48,7 +48,7 @@ const CELLS: [string, React.ReactNode, React.FC, React.ReactNode?][] = [
   ['Pin a note to the exact moment', 'Click the thing you mean and write. The agent gets the second, the item and a picture of it, so “this one” is enough.', Notes],
   ['Give it a link, get a video guide', <>Any website, also the one on localhost. Your agent plans a short tour, Chrome does it for real, and every step becomes a scene you can edit. <span className="credit">Inspired by <a href={CUE_SHEET}>cue-sheet</a>, a skill by moguzbulbul.</span></>, Link],
   ['Describe a sound', <>Type what you want to hear and place it on the timeline. <a href="https://github.com/Leonxlnx/earshot">Earshot</a> makes it on your computer, for free. It made this one.</>, Sound, <button type="button" className="button hear" data-hear="/media/tap.mp3"><Icon d={ICONS.play} solid />Hear it</button>],
-  ['It stays on your computer', 'No account and no upload. The agent runs under your own account and can change only the open film. If you do not like its answer, choose Undo.', Home_],
+  ['It stays on your computer', 'No account and no upload. The agent runs under your own account, and you choose what it may do. If you do not like its answer, choose Undo.', Home_],
 ];
 
 export const Home: React.FC = () => <>

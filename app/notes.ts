@@ -3,16 +3,20 @@ import type { Item } from './pick';
 export type Note = { id: number; status: 'open' | 'done'; frame: number; source?: number; scene?: string | null; text: string; item: Item | null; images: string[]; picture: string | null; pictureError?: string; reply: string | null; again?: boolean; createdAt: string };
 
 export type ExportJob = { film: string; quality: 'full' | 'draft'; state: 'preparing' | 'drawing' | 'sound' | 'done' | 'failed' | 'stopped'; progress: number; startedAt: number; seconds?: number; file: string | null; error: string | null };
-export type FilmList = { films: string[]; open: string; presets: { id: string; title: string; text: string; seconds: number; look: boolean; link?: boolean }[] };
+export type FilmList = { films: string[]; open: string; presets: { id: string; title: string; text: string; seconds: number; look: boolean; link?: boolean }[]; templates: { id: string; title: string; text: string; source: string | null }[] };
 /** a video guide being made from a link. signIn = a window for signing in is open */
 export type GuideState = { job: { state: 'working' | 'done' | 'failed' | 'stopped'; step: string; link: string; film: string | null; error: string | null } | null; signIn: boolean };
-export type AgentState = { agent: string | null; film: string | null; canUndo: boolean; job: { id: number; state: 'working' | 'done' | 'failed' | 'stopped'; step: string; error: string | null; changed: boolean } | null };
+export type AgentState = { agent: string | null; film: string | null; canUndo: boolean; skill: string | null; job: { id: number; state: 'working' | 'done' | 'failed' | 'stopped'; step: string; error: string | null; changed: boolean } | null };
 /** one message to the agent, with the notes that went along and what came of it */
 export type Turn = { id: number; at: string; state: 'working' | 'done' | 'failed' | 'stopped'; text: string; images: string[]; notes: { id: number; text: string }[]; answers: Record<string, string>; reply: string; error: string | null; model?: string; seconds?: number; changed?: boolean; undone?: boolean };
 export type Models = { models: { id: string; real: string; name: string; text: string; old: boolean; efforts: string[] }[]; model: string; effort: string | null };
-export type SettingsState = { provider: string | null; providers: { id: string; name: string; get: string; then: string; url: string; installed: boolean }[]; skills: { path: string; name: string }[]; chosen: string[] };
+export type SettingsState = { provider: string | null; providers: { id: string; name: string; get: string; then: string; url: string; installed: boolean }[]; skills: { path: string; name: string }[]; chosen: string[]; access: Access };
+/** what the agent may do on this computer */
+export type Access = 'film' | 'web' | 'full';
 export type Need = { id: string; name: string; why: string; required: boolean; ok: boolean; command?: string; url?: string };
-export type LibraryItem = { id: string; kind: 'page' | 'image' | 'sound' | 'video' | 'font' | 'file' | 'link' | 'text'; title: string; text?: string; group: string; path?: string; url?: string; font?: { letters: string; weight: number } };
+export type LibraryItem = { id: string; kind: 'page' | 'image' | 'sound' | 'video' | 'font' | 'file' | 'link' | 'text'; title: string; text?: string; group: string; path?: string; url?: string; font?: { letters: string; weight: number }; template?: string; source?: string | null };
+/** what adding a template gave: it is there, or the repository has more skills and one must be chosen */
+export type Added = { added?: string; choose?: { path: string; title: string; text: string }[] };
 export type Card = { id: string; type: 'note' | 'prompt' | 'reference' | 'image' | 'sound' | 'scene'; x: number; y: number; title?: string; text?: string; src?: string };
 export type BoardData = { cards: Card[]; links: [string, string][] };
 
@@ -46,12 +50,14 @@ export const api = {
   stopAgent: () => call<object>('DELETE', '/api/agent'),
   undoAgent: () => call<object>('POST', '/api/agent/undo', {}),
   settings: () => call<SettingsState>('GET', '/api/settings'),
-  saveSettings: (more: { provider?: string; skills?: string[] }) => call<SettingsState>('PUT', '/api/settings', more),
+  saveSettings: (more: { provider?: string; skills?: string[]; access?: Access }) => call<SettingsState>('PUT', '/api/settings', more),
   needs: (again?: boolean) => (again ? call<{ needs: Need[]; ready: boolean }>('POST', '/api/needs/check') : call<{ needs: Need[]; ready: boolean }>('GET', '/api/needs')),
   films: () => call<FilmList>('GET', '/api/films'),
   openFilm: (name: string) => call<object>('POST', '/api/films/open', { name }),
   deleteFilm: (name: string) => call<FilmList>('DELETE', '/api/films', { name }),
   newFilm: (title: string, preset: string) => call<object>('POST', '/api/films', { title, preset }),
+  addTemplate: (from: string, folder?: string) => call<Added>('POST', '/api/templates', { from, folder }),
+  removeTemplate: (id: string) => call<object>('DELETE', '/api/templates', { id }),
   guide: () => call<GuideState>('GET', '/api/guide'),
   makeGuide: (link: string, show: string, save: boolean) => call<GuideState>('POST', '/api/guide', { link, show, save }),
   stopGuide: () => call<GuideState>('DELETE', '/api/guide'),

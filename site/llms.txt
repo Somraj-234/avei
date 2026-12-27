@@ -10,7 +10,7 @@ AVEI stands for Agentic Video Editor Interface. It runs on the user's own comput
 - [What you need](https://www.avei.space/docs/#needs)
 - [Use it from your agent](https://www.avei.space/docs/#agent)
 - [Your first film](https://www.avei.space/docs/#first-film)
-- [Presets](https://www.avei.space/docs/#presets)
+- [Presets and templates](https://www.avei.space/docs/#presets)
 - [Edit by hand](https://www.avei.space/docs/#editing)
 - [Notes and chat](https://www.avei.space/docs/#notes)
 - [Video guide from a link](https://www.avei.space/docs/#guide)

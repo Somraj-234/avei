@@ -243,6 +243,20 @@ Choose **New film**, then **Video guide**, and paste a link: a public site, or y
 
 The way it films, a real page with a drawn hand and a sound timed to each action, is inspired by [cue-sheet](https://github.com/moguzbulbul/cue-sheet) by moguzbulbul. The skill itself is included in [`sound-engineer`](skills/sound-engineer/tools/cue-sheet).
 
+## Templates from the community
+
+Many people share skills that teach Claude Code or Codex a style of video. You can use them here:
+
+1. Choose **New film**, then **Add a template**.
+2. Paste a GitHub link, or write the name of a skill your agent already has. If a repository holds more skills, you choose one.
+3. Start a film from it. The film begins empty; say in **Chat** what to make. Your agent reads that skill for every change to this film.
+
+Added skills are also in **Library**, **Skills**, below the default one. Paste the same link again to get the newest version.
+
+- A skill is text for your agent, not a finished film. Its files stay in `~/.film-editor/skills`; your agent's own skills folder is not changed.
+- Some skills run their own scripts, for example to take pictures of a website. For those, choose **Everything** in **Settings**, **Agent**, **What it may do**. Without it, your agent builds the same style without the scripts, or tells you what is missing.
+- Add only skills from people you trust.
+
 ## How fast it is
 
 Films here are [Remotion](https://www.remotion.dev) films, and the editor uses Remotion for the preview and the sound. Only the drawing of the exported picture is our own. These are times for the whole export, from the start of the program to the finished 1920 × 1080 MP4:
@@ -285,7 +299,11 @@ node tools/benchmark.mjs
 ## Safety
 
 - The editor only answers to your own computer. Other websites cannot read or change anything.
-- From the editor, Claude Code runs in its restricted mode: no commands, no web, and it can change only the open film's folder. Codex runs in its workspace sandbox.
+- You choose what your agent may do, in **Settings**, **Agent**:
+  - **Only the open film:** no web, no commands.
+  - **The film and the web** (the normal choice): it can also search the web and read websites.
+  - **Everything:** it can also run commands and open or change any file, without asking first. A skill from a stranger can then do the same. Choose it only if you trust the skills you added.
+- In the first two, Claude Code runs in its restricted mode and Codex in its workspace sandbox. A video guide always uses the first one.
 - **Undo** under an answer puts the film back as it was.
 - A deleted film goes to the Recycle Bin or Trash.
 - Nothing is published or uploaded by the editor. ElevenLabs is contacted only after you confirm the cost.

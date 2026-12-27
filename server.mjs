@@ -8,9 +8,10 @@ import { addBoardImage, readBoard, writeBoard } from './server/board.mjs';
 import { deleteFilm, F, filmList, HttpError, newFilm, openFilm, ROOT } from './server/films.mjs';
 import { library, libraryFile, readingPage } from './server/library.mjs';
 import { engines, keepSound, makeSound, TRIES } from './server/make-sound.mjs';
-import { agentState, chooseModel, modelState, readChat, sendToAgent, skillList, stopAgent, undoAgent, working } from './server/ask.mjs';
-import { allowed, FRAME, pidOnPort, provider, providers, running, saveSettings, settings, show } from './server/needs.mjs';
+import { agentState, chooseModel, modelState, readChat, sendToAgent, stopAgent, undoAgent, working } from './server/ask.mjs';
+import { ACCESS, allowed, FRAME, pidOnPort, provider, providers, running, saveSettings, settings, show } from './server/needs.mjs';
 import { setup } from './server/setup.mjs';
+import { addTemplate, removeTemplate, skillList } from './server/skills.mjs';
 import { guideState, guiding, openDoor, startGuide, stopGuide } from './server/guide.mjs';
 import { openApp, stopWithWindow } from './server/window.mjs';
 import { exporting, exportState, saveFrame, showFile, startExport, stopExport, takePicture } from './server/render.mjs';
@@ -167,11 +168,12 @@ const sendFile = (req, res, dir, name) => {
   give(file, { start: from, end: to }, res);
 };
 // Built again only when one of its files changed, so a refresh always shows the latest film code and is quick when nothing changed.
-const built = new Map(), changedAt = (f) => { try { return fs.statSync(path.join(ROOT, f)).mtimeMs; } catch { return 0; } };
+// resolve, not join: a film on another drive has a full path
+const built = new Map(), changedAt = (f) => { try { return fs.statSync(path.resolve(ROOT, f)).mtimeMs; } catch { return 0; } };
 const page = async (key, options) => {
   const old = built.get(key); if (old?.files.every(([f, at]) => changedAt(f) === at)) return old;
   const started = Date.now(), r = await build({ absWorkingDir: ROOT, bundle: true, write: false, metafile: true, define: { 'process.env.NODE_ENV': '"development"' }, logLevel: 'silent', ...options });
-  const now = { code: r.outputFiles[0].contents, tag: `"${r.outputFiles[0].hash}"`, files: Object.keys(r.metafile.inputs).filter((f) => fs.existsSync(path.join(ROOT, f))).map((f) => { const at = changedAt(f); return [f, at > started ? -1 : at]; }) };   // -1: changed while it was built
+  const now = { code: r.outputFiles[0].contents, tag: `"${r.outputFiles[0].hash}"`, files: Object.keys(r.metafile.inputs).filter((f) => fs.existsSync(path.resolve(ROOT, f))).map((f) => { const at = changedAt(f); return [f, at > started ? -1 : at]; }) };   // -1: changed while it was built
   built.set(key, now); return now;
 };
 const sendPage = (req, res, { code, tag }) => { const same = req.headers['if-none-match'] === tag; res.writeHead(same ? 304 : 200, { 'content-type': TYPES.js, 'cache-control': 'no-cache', etag: tag }); res.end(same ? undefined : code); };
@@ -190,9 +192,10 @@ const settingsState = (more) => {
     const all = skillList();
     if (more.provider !== undefined && !providers().some((p) => p.id === more.provider)) throw new HttpError(400, 'Unknown agent.');
     if (more.skills !== undefined && !(Array.isArray(more.skills) && more.skills.every((s) => all.some((k) => k.path === s)))) throw new HttpError(400, 'Unknown skill.');
-    saveSettings({ ...(more.provider && { provider: more.provider }), ...(more.skills && { skills: more.skills }) });
+    if (more.access !== undefined && !ACCESS.includes(more.access)) throw new HttpError(400, 'Unknown choice.');
+    saveSettings({ ...(more.access && { access: more.access }), ...(more.provider && { provider: more.provider }), ...(more.skills && { skills: more.skills }) });
   }
-  return { provider: provider()?.id ?? null, providers: providers().map(({ path: p, ...rest }) => ({ ...rest, installed: Boolean(p) })), skills: skillList(), chosen: settings().skills };
+  return { provider: provider()?.id ?? null, providers: providers().map(({ path: p, ...rest }) => ({ ...rest, installed: Boolean(p) })), skills: skillList(), chosen: settings().skills, access: settings().access };
 };
 const handle = async (req, res) => {
   if (!allowed(req, PORT)) throw new HttpError(403, 'Only the editor itself may do this.');
@@ -223,6 +226,8 @@ const handle = async (req, res) => {
   }
   if (url === '/api/films') return sendJson(res, req.method === 'POST' ? 201 : 200, req.method === 'POST' ? newFilm(await readBody(req)) : filmList());
   if (url === '/api/films/open' && req.method === 'POST') return sendJson(res, 200, openFilm((await readBody(req)).name));
+  if (url === '/api/templates' && req.method === 'POST') return sendJson(res, 200, await addTemplate(await readBody(req)));
+  if (url === '/api/templates' && req.method === 'DELETE') return sendJson(res, 200, removeTemplate(await readBody(req)));
   if (url === '/api/guide' && req.method === 'POST') return sendJson(res, 202, startGuide(await readBody(req)));
   if (url === '/api/guide' && req.method === 'DELETE') return sendJson(res, 200, stopGuide());
   if (url === '/api/guide') return sendJson(res, 200, guideState());

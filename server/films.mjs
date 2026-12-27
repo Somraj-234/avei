@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
+import { keepSkill, templates } from './skills.mjs';
 
 export const ROOT = path.dirname(import.meta.dirname);
 const HERE = path.join(ROOT, 'films');
@@ -46,10 +47,10 @@ export const deleteFilm = async (name) => {
   return filmList();
 };
 
-export const filmList = () => ({ films: listFilms(), open: F.name, presets: presets().map(({ id, title, text, seconds, link }) => ({ id, title, text, seconds, link, look: fs.existsSync(path.join(PRESETS, 'pictures', `${id}.mp4`)) })) });
-/** a new film from a preset: its own copy, so changing it never touches the preset or another film. fill = adds the film's own files; such a film is not opened */
+export const filmList = () => ({ films: listFilms(), open: F.name, presets: presets().map(({ id, title, text, seconds, link }) => ({ id, title, text, seconds, link, look: fs.existsSync(path.join(PRESETS, 'pictures', `${id}.mp4`)) })), templates: templates().map(({ id, title, text, source }) => ({ id: `skill:${id}`, title, text, source })) });
+/** a new film from a preset, or an empty one led by a skill the user added ("skill:<id>"): its own copy, so changing it never touches the preset or another film. fill = adds the film's own files; such a film is not opened */
 export const newFilm = ({ title, preset }, fill = null) => {
-  const p = presets().find((x) => x.id === preset);
+  const skill = templates().find((t) => `skill:${t.id}` === preset), p = presets().find((x) => x.id === (skill ? 'empty' : preset));
   if (!p) throw new HttpError(400, 'Choose a preset.');
   if (p.link && !fill) throw new HttpError(400, 'A video guide starts from a link.');
   if (typeof title !== 'string' || !title.trim() || title.length > 80) throw new HttpError(400, 'Give the film a name.');
@@ -58,7 +59,7 @@ export const newFilm = ({ title, preset }, fill = null) => {
   const to = path.join(FILMS, name);
   try {
     for (const from of p.copy) fs.cpSync(path.join(PRESETS, from), to, { recursive: true });
-    fill?.(to);
+    fill?.(to); if (skill) keepSkill(to, skill.id);
     const file = path.join(to, 'src/film.ts'), code = fs.readFileSync(file, 'utf8'), named = code.replace(/title: '[^']*'/, () => `title: ${JSON.stringify(title.trim())}`);
     if (named === code) throw new Error(`Preset ${p.id} has no title in film.ts`);
     fs.writeFileSync(file, named);

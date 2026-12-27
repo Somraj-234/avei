@@ -38,7 +38,7 @@ if (cmd === 'open') {
   for (const n of needs()) console.log(`${n.ok ? 'ready  ' : n.required ? 'MISSING' : 'missing'}  ${n.name}${n.required ? '' : ' (optional)'}${n.ok || !(n.command ?? n.url) ? '' : `\n         ${n.command ?? n.url}`}`);
   process.exit(ready() ? 0 : 1);
 } else if (cmd === 'films') { const f = await films(), l = f.filmList(); console.log(l.films.map((n) => `${n === l.open ? '*' : ' '} ${path.join(f.FILMS, n)}`).join('\n')); process.exit(0); }
-else if (cmd === 'presets') { for (const p of (await films()).filmList().presets) console.log(`${p.id.padEnd(10)} ${p.title}, ${p.seconds} s. ${p.text}`); process.exit(0); }
+else if (cmd === 'presets') { const l = (await films()).filmList(); for (const p of l.presets) console.log(`${p.id.padEnd(10)} ${p.title}, ${p.seconds} s. ${p.text}`); for (const t of l.templates) console.log(`${t.id.padEnd(10)} An empty film led by this skill. ${t.text}`); process.exit(0); }
 else if (cmd === 'new') { const f = await films(); try { console.log(path.join(f.FILMS, f.newFilm({ title: words[0], preset: words[1] ?? 'product' }).name)); process.exit(0); } catch (e) { fail(e.message); } }
 else if (cmd === 'guide') {
   const f = await films(), g = await import('./server/guide.mjs'); try { g.startGuide({ link: words[0], show: words[1], save: flag('save') }); } catch (e) { fail(e.message); }

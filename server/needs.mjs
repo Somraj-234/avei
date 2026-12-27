@@ -10,7 +10,10 @@ const WIN = process.platform === 'win32', MAC = process.platform === 'darwin', b
 
 // ---------------- settings ----------------
 const SETTINGS = path.join(HOME, 'settings.json');
-export const settings = () => { try { return { provider: null, skills: [], models: {}, ...JSON.parse(fs.readFileSync(SETTINGS, 'utf8')) }; } catch { return { provider: null, skills: [], models: {} }; } };
+/** what the agent may do: only the open film; also the web; or everything, with commands */
+export const ACCESS = ['film', 'web', 'full'];
+const FIRST = { provider: null, skills: [], models: {}, templates: [], access: 'web' };
+export const settings = () => { try { return { ...FIRST, ...JSON.parse(fs.readFileSync(SETTINGS, 'utf8')) }; } catch { return { ...FIRST }; } };
 export const saveSettings = (more) => { fs.mkdirSync(HOME, { recursive: true }); const now = { ...settings(), ...more }; fs.writeFileSync(`${SETTINGS}.tmp`, JSON.stringify(now, null, 2)); fs.renameSync(`${SETTINGS}.tmp`, SETTINGS); return now; };
 
 // ---------------- programs ----------------
